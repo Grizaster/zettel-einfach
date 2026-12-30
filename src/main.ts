@@ -7,6 +7,7 @@ import "./lib/utils/unsaved-guard.svelte";
 import App from "./App.svelte";
 import "./app.css";
 import "./lib/theme.svelte";
+import "./lib/ui-preferences.svelte";
 import { isTauri } from "./lib/device/updater";
 import { startAfterCarryOver } from "./lib/device/connection-mode";
 import { toast } from "./lib/ui";

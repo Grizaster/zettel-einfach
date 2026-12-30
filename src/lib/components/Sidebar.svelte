@@ -1,8 +1,9 @@
 <script lang="ts">
   import { link, router } from "svelte-spa-router";
   import { Search } from "$lib/brand-icons";
-  import { NAV_GROUPS, SETTINGS_NAV_ITEM, isNavItemActive, type NavItem } from "$lib/navigation";
+  import { SETTINGS_NAV_ITEM, isNavItemActive, navGroupsForMode, type NavItem } from "$lib/navigation";
   import { followOverdueChanges, overdueInvoices, refreshOverdueCount } from "$lib/overdue-count.svelte";
+  import { uiPreferences } from "$lib/ui-preferences.svelte";
   import { cn } from "$lib/utils";
   import { isMac } from "$lib/utils/platform";
   import { isConnected } from "$lib/core/transport";
@@ -79,7 +80,7 @@
 
   <!-- Safety net for windows below the designed height; the footer stays pinned. The negative margin keeps the active bar, which sits outside the link, from being clipped; the vertical padding does the same for the focus ring. -->
   <nav aria-label="Hauptnavigation" class="-mx-2.5 mt-2.5 flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 py-1">
-    {#each NAV_GROUPS as group (group.label ?? "root")}
+    {#each navGroupsForMode(uiPreferences.mode) as group (group.label ?? "root")}
       <div role="group" aria-label={group.label ?? undefined} class="flex flex-col">
         {#if group.label}
           <div class="px-2.5 pt-3.5 pb-[5px] text-[11.5px] font-bold text-sidebar-muted opacity-70">

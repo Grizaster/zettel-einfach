@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { NAV_GROUPS, SETTINGS_NAV_ITEM, SETTINGS_PAGES, isNavItemActive, type NavItem } from "./navigation";
+import {
+  NAV_GROUPS,
+  SETTINGS_NAV_ITEM,
+  SETTINGS_PAGES,
+  isNavItemActive,
+  navGroupsForMode,
+  type NavItem,
+} from "./navigation";
 
 const items = NAV_GROUPS.flatMap((group) => group.items);
 const item = (href: string): NavItem => {
@@ -7,6 +14,47 @@ const item = (href: string): NavItem => {
   if (!found) throw new Error(`no navigation entry for ${href}`);
   return found;
 };
+
+describe("navGroupsForMode", () => {
+  it("keeps Easy to the five main entries in one flat group", () => {
+    const groups = navGroupsForMode("easy");
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0].label).toBeNull();
+    expect(groups[0].items.map((entry) => entry.href)).toEqual([
+      "/",
+      "/invoices",
+      "/customers",
+      "/catalog",
+      "/expenses",
+    ]);
+    expect(groups[0].items.map((entry) => entry.label)).toEqual([
+      "Übersicht",
+      "Rechnungen",
+      "Kunden",
+      "Katalog",
+      "Ausgaben",
+    ]);
+  });
+
+  it("returns the full navigation for Pro", () => {
+    expect(navGroupsForMode("pro")).toEqual(NAV_GROUPS);
+  });
+
+  it("lists no href twice in either mode", () => {
+    for (const mode of ["easy", "pro"] as const) {
+      const hrefs = navGroupsForMode(mode).flatMap((group) => group.items.map((entry) => entry.href));
+      expect(new Set(hrefs).size).toBe(hrefs.length);
+    }
+  });
+
+  it("leaves settings in the footer of both modes", () => {
+    for (const mode of ["easy", "pro"] as const) {
+      const hrefs = navGroupsForMode(mode).flatMap((group) => group.items.map((entry) => entry.href));
+      expect(hrefs).not.toContain(SETTINGS_NAV_ITEM.href);
+    }
+  });
+});
 
 describe("isNavItemActive", () => {
   it("keeps the overview active on the root only", () => {

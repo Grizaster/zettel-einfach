@@ -21,6 +21,7 @@ import {
   Users,
   Wallet,
 } from "$lib/brand-icons";
+import type { UiMode } from "$lib/ui-preferences.svelte";
 
 export type NavItem = {
   href: string;
@@ -102,6 +103,33 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+const NAV_ITEMS_BY_HREF = new Map(
+  NAV_GROUPS.flatMap((group) => group.items).map((item) => [item.href, item] as const),
+);
+
+/** The deliberately small, flat sidebar of the simple mode; its entries keep the labels and icons of the pro navigation. */
+const EASY_HREFS = ["/", "/invoices", "/customers", "/catalog", "/expenses"] as const;
+
+function easyNavGroups(): NavGroup[] {
+  return [
+    {
+      label: null,
+      items: EASY_HREFS.map((href) => {
+        const item = NAV_ITEMS_BY_HREF.get(href);
+        if (!item) throw new Error(`Easy mode navigation entry ${href} is missing from NAV_GROUPS`);
+        return item;
+      }),
+    },
+  ];
+}
+
+const EASY_NAV_GROUPS = easyNavGroups();
+
+/** The sidebar for the chosen UI mode: Easy stays small and flat, Pro shows every area. */
+export function navGroupsForMode(mode: UiMode): NavGroup[] {
+  return mode === "pro" ? NAV_GROUPS : EASY_NAV_GROUPS;
+}
 
 /** Settings sit in the sidebar footer, outside the groups. */
 export const SETTINGS_NAV_ITEM: NavItem = {
