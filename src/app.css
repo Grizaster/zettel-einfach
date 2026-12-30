@@ -94,6 +94,11 @@
   --age-1: #f0c36d;
   --age-2: #e58a3c;
   --age-3: #c8372d;
+
+  /* Accent previews in the appearance settings: one fixed swatch per design preset. */
+  --preset-papier-accent: #b84332;
+  --preset-ozean-accent: #1f5f8b;
+  --preset-wald-accent: #2c684e;
 }
 
 [data-theme="dark"] {
@@ -136,6 +141,50 @@
   --age-1: #d9a546;
   --age-2: #e07f37;
   --age-3: #f0564b;
+}
+
+/*
+ * Design presets (Einstellungen → Design). Papier is the palette above, unchanged. Ozean and Wald
+ * only move the brand accents, so surfaces, status tones and the dark sidebar keep their contrast.
+ */
+[data-ui-design="ozean"] {
+  --brand-coral: #5292c2;
+  --brand-coral-deep: #1f5f8b;
+  --brand-blush: #dcecf7;
+  --primary: var(--brand-coral-deep);
+  --primary-hover: #17496b;
+  --ring: var(--brand-coral);
+  --series-1: #2b7bab;
+}
+
+[data-theme="dark"][data-ui-design="ozean"] {
+  --brand-coral: #6ea8d4;
+  --brand-coral-deep: #3d7ba6;
+  --brand-blush: #cfe4f2;
+  --primary: var(--brand-coral);
+  --primary-hover: #8abde0;
+  --ring: var(--brand-coral);
+  --series-1: #6ea8d4;
+}
+
+[data-ui-design="wald"] {
+  --brand-coral: #4f8a6b;
+  --brand-coral-deep: #2c684e;
+  --brand-blush: #dcefe4;
+  --primary: var(--brand-coral-deep);
+  --primary-hover: #245740;
+  --ring: var(--brand-coral);
+  --series-1: #337357;
+}
+
+[data-theme="dark"][data-ui-design="wald"] {
+  --brand-coral: #7cc7a3;
+  --brand-coral-deep: #4f9a76;
+  --brand-blush: #d4ecdf;
+  --primary: var(--brand-coral);
+  --primary-hover: #9bdabb;
+  --ring: var(--brand-coral);
+  --series-1: #7cc7a3;
 }
 
 @theme inline {
