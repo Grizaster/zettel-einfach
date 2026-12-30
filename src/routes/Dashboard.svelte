@@ -1,8 +1,9 @@
 <script lang="ts">
   import { errorMessage } from "$lib/utils/error-message";
-  import { push } from "svelte-spa-router";
-  import { Button, DropdownItem, DropdownMenu, MoreActionsTrigger, PageHeader, toast } from "$lib/ui";
-  import { Plus, UserPlus } from "$lib/brand-icons";
+  import { link, push } from "svelte-spa-router";
+  import { Button, Card, DropdownItem, DropdownMenu, MoreActionsTrigger, PageHeader, toast } from "$lib/ui";
+  import { FileText, Plus, UserPlus } from "$lib/brand-icons";
+  import { uiPreferences } from "$lib/ui-preferences.svelte";
   import PeriodSwitcher from "$lib/components/PeriodSwitcher.svelte";
   import { overdueOf } from "$lib/dashboard/age-buckets";
   import { isRunning, type Period } from "$lib/dashboard/period";
@@ -38,6 +39,7 @@
 
   let period = $state<Period>(loadDefaultPeriod());
   let sandbox = $state(false);
+  const easy = $derived(uiPreferences.mode === "easy");
 
   const today = new Date().toLocaleDateString("de-DE", {
     weekday: "long",
@@ -109,6 +111,8 @@
         })
       : [],
   );
+  // Easy mode keeps the start page to the three most pressing tasks; the list's own empty state stays.
+  const todoItemsForMode = $derived(easy ? todoItems.slice(0, 3) : todoItems);
   const months = $derived(
     settled
       ? incomeMonths(settled.revenueByMonth, settled.expensesByMonth, settled.lastYearRevenueByMonth, now)
@@ -143,16 +147,18 @@
 
 <PageHeader title="Übersicht" subtitle={today}>
   {#snippet actions()}
-    <PeriodSwitcher {period} onChange={(p) => (period = p)} />
-    <DropdownMenu>
-      {#snippet trigger()}
-        <MoreActionsTrigger />
-      {/snippet}
-      <DropdownItem onSelect={() => push("/customers/new")}>
-        <UserPlus />
-        Neuer Kunde
-      </DropdownItem>
-    </DropdownMenu>
+    {#if !easy}
+      <PeriodSwitcher {period} onChange={(p) => (period = p)} />
+      <DropdownMenu>
+        {#snippet trigger()}
+          <MoreActionsTrigger />
+        {/snippet}
+        <DropdownItem onSelect={() => push("/customers/new")}>
+          <UserPlus />
+          Neuer Kunde
+        </DropdownItem>
+      </DropdownMenu>
+    {/if}
     <Button onclick={() => push("/invoices/new")}>
       <Plus />
       Neue Rechnung
@@ -160,48 +166,104 @@
   {/snippet}
 </PageHeader>
 
+{#if easy}
+  <p class="mb-5 text-[13px] text-muted-foreground">
+    Einfach-Modus: nur die wichtigsten Aufgaben. Alle Funktionen findest du im
+    <a
+      href="/settings/appearance"
+      use:link
+      class="font-semibold underline decoration-line-strong underline-offset-2 hover:text-foreground hover:decoration-foreground"
+    >
+      Profi-Modus
+    </a>.
+  </p>
+
+  <Card class="mb-8 gap-0 p-4">
+    <div class="grid grid-cols-1 gap-3 @2xl:grid-cols-3">
+      <Button
+        variant="outline"
+        size="lg"
+        href="/invoices/new"
+        class="h-12 justify-start px-4 text-[15px] @2xl:justify-center"
+      >
+        <Plus />
+        Neue Rechnung
+      </Button>
+      <Button
+        variant="outline"
+        size="lg"
+        href="/invoices"
+        class="h-12 justify-start px-4 text-[15px] @2xl:justify-center"
+      >
+        <FileText />
+        Rechnungen ansehen
+      </Button>
+      <Button
+        variant="outline"
+        size="lg"
+        href="/customers/new"
+        class="h-12 justify-start px-4 text-[15px] @2xl:justify-center"
+      >
+        <UserPlus />
+        Neuer Kunde
+      </Button>
+    </div>
+  </Card>
+{/if}
+
 <div class="mb-8 grid grid-cols-1 items-start gap-x-6 gap-y-8 @5xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-  <TodoList items={todoItems} loading={overview.loading && !overviewData} error={overview.error} />
-  <ProfitCard
-    periodLabel={period.label}
-    running={isRunning(period, now)}
-    kpis={settled?.kpis ?? null}
-    previousKpis={settled?.previousKpis ?? null}
-    error={periodData.error}
-  />
+  <TodoList items={todoItemsForMode} loading={overview.loading && !overviewData} error={overview.error} />
+  {#if easy}
+    <ReceivablesCard
+      loading={overview.loading && !overviewData}
+      error={overview.error}
+      buckets={overviewData?.ageBuckets ?? []}
+      oldest={overviewData?.receivables ?? { daysOverdue: null, openTotal: 0, openCount: 0 }}
+    />
+  {:else}
+    <ProfitCard
+      periodLabel={period.label}
+      running={isRunning(period, now)}
+      kpis={settled?.kpis ?? null}
+      previousKpis={settled?.previousKpis ?? null}
+      error={periodData.error}
+    />
+  {/if}
 </div>
 
-<div class="mb-5 grid grid-cols-1 gap-5 @5xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-  <IncomeExpensesCard periodLabel={period.label} loading={periodData.loading} error={periodData.error} {months} />
-  <ReceivablesCard
-    loading={overview.loading && !overviewData}
-    error={overview.error}
-    buckets={overviewData?.ageBuckets ?? []}
-    oldest={overviewData?.receivables ?? { daysOverdue: null, openTotal: 0, openCount: 0 }}
-  />
-</div>
+{#if !easy}
+  <div class="mb-5 grid grid-cols-1 gap-5 @5xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+    <IncomeExpensesCard periodLabel={period.label} loading={periodData.loading} error={periodData.error} {months} />
+    <ReceivablesCard
+      loading={overview.loading && !overviewData}
+      error={overview.error}
+      buckets={overviewData?.ageBuckets ?? []}
+      oldest={overviewData?.receivables ?? { daysOverdue: null, openTotal: 0, openCount: 0 }}
+    />
+  </div>
 
-<div class="mb-8 grid grid-cols-1 gap-5 @3xl:grid-cols-2 @6xl:grid-cols-3">
-  <ExpectedPaymentsCard
-    loading={overview.loading && !overviewData}
-    error={overview.error}
-    forecast={overviewData?.cashFlow ?? null}
-    columns={expected}
-  />
-  <TaxReserveCard reserve={taxReserve.data} loading={taxReserve.loading} error={taxReserve.error} />
-  <TopCustomersCard
-    periodLabel={period.label}
-    loading={periodData.loading}
-    error={periodData.error}
-    {shares}
-    customerCount={overviewData?.customerCount ?? null}
-  />
-</div>
+  <div class="mb-8 grid grid-cols-1 gap-5 @3xl:grid-cols-2 @6xl:grid-cols-3">
+    <ExpectedPaymentsCard
+      loading={overview.loading && !overviewData}
+      error={overview.error}
+      forecast={overviewData?.cashFlow ?? null}
+      columns={expected}
+    />
+    <TaxReserveCard reserve={taxReserve.data} loading={taxReserve.loading} error={taxReserve.error} />
+    <TopCustomersCard
+      periodLabel={period.label}
+      loading={periodData.loading}
+      error={periodData.error}
+      {shares}
+      customerCount={overviewData?.customerCount ?? null}
+    />
+  </div>
 
-{#if overviewData}
-  <OverviewFacts
-    customerCount={overviewData.customerCount}
-    offerStats={overviewData.offerStats}
-    kleinunternehmer={overviewData.kleinunternehmer}
-  />
+  {#if overviewData}
+    <OverviewFacts
+      customerCount={overviewData.customerCount}
+      offerStats={overviewData.offerStats}
+      kleinunternehmer={overviewData.kleinunternehmer}
+    />
+  {/if}
 {/if}
