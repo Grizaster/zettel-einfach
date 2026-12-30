@@ -1,4 +1,5 @@
 import { applyUiZoom } from "./device/ui-zoom";
+import { navGroupsForMode } from "./navigation";
 
 export type UiMode = "easy" | "pro";
 export type UiScale = 100 | 115 | 130;
@@ -7,15 +8,13 @@ export type DesignPreset = "papier" | "ozean" | "wald";
 const MODE_STORAGE_KEY = "zettel.ui-mode";
 const SCALE_STORAGE_KEY = "zettel.ui-scale";
 const DESIGN_STORAGE_KEY = "zettel.ui-design";
-const FAVORITES_STORAGE_KEY = "zettel.favorite-hrefs";
+const FAVORITES_STORAGE_KEYS: Record<UiMode, string> = {
+  easy: "zettel.favorite-hrefs.easy",
+  pro: "zettel.favorite-hrefs.pro",
+};
+const LEGACY_FAVORITES_STORAGE_KEY = "zettel.favorite-hrefs";
 export const MAX_FAVORITES = 6;
-export const DEFAULT_FAVORITE_HREFS: readonly string[] = [
-  "/",
-  "/invoices",
-  "/customers",
-  "/catalog",
-  "/expenses",
-];
+export const DEFAULT_FAVORITE_HREFS: readonly string[] = [];
 const NEXT_MODE: Record<UiMode, UiMode> = {
   easy: "pro",
   pro: "easy",
@@ -65,29 +64,35 @@ function readStoredDesign(): DesignPreset {
   }
 }
 
-function normalizeFavorites(value: readonly string[]): string[] {
-  const unique = [...new Set(value)];
+function allowedFavoriteHrefs(mode: UiMode): Set<string> {
+  return new Set(navGroupsForMode(mode).flatMap((group) => group.items.map((entry) => entry.href)));
+}
+
+function normalizeFavorites(value: readonly string[], mode: UiMode): string[] {
+  const allowed = allowedFavoriteHrefs(mode);
+  const unique = [...new Set(value)].filter((href) => allowed.has(href));
   return unique.slice(0, MAX_FAVORITES);
 }
 
-function readStoredFavorites(): string[] {
+function readStoredFavorites(mode: UiMode): string[] {
   try {
-    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
-    if (raw === null) return normalizeFavorites(DEFAULT_FAVORITE_HREFS);
+    const key = FAVORITES_STORAGE_KEYS[mode];
+    const raw = localStorage.getItem(key) ?? localStorage.getItem(LEGACY_FAVORITES_STORAGE_KEY);
+    if (raw === null) return normalizeFavorites(DEFAULT_FAVORITE_HREFS, mode);
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed) || !parsed.every((entry) => typeof entry === "string")) {
-      return normalizeFavorites(DEFAULT_FAVORITE_HREFS);
+      return normalizeFavorites(DEFAULT_FAVORITE_HREFS, mode);
     }
-    return normalizeFavorites(parsed);
+    return normalizeFavorites(parsed, mode);
   } catch {
-    // Storage missing, blocked or corrupt: start with the default favorites.
-    return normalizeFavorites(DEFAULT_FAVORITE_HREFS);
+    // Storage missing, blocked or corrupt: start with no pinned entries.
+    return normalizeFavorites(DEFAULT_FAVORITE_HREFS, mode);
   }
 }
 
-function persistFavorites(favorites: readonly string[]) {
+function persistFavorites(mode: UiMode, favorites: readonly string[]) {
   try {
-    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
+    localStorage.setItem(FAVORITES_STORAGE_KEYS[mode], JSON.stringify(favorites));
   } catch {
     // Storage blocked: the choice applies to this session only.
   }
@@ -113,7 +118,14 @@ class UiPreferencesStore {
   mode = $state<UiMode>(readStoredMode());
   scale = $state<UiScale>(readStoredScale());
   design = $state<DesignPreset>(readStoredDesign());
-  favorites = $state<string[]>(readStoredFavorites());
+  favoritesByMode = $state<Record<UiMode, string[]>>({
+    easy: readStoredFavorites("easy"),
+    pro: readStoredFavorites("pro"),
+  });
+
+  get favorites(): string[] {
+    return this.favoritesByMode[this.mode];
+  }
 
   constructor() {
     applyToDocument(this.mode);
@@ -156,29 +168,34 @@ class UiPreferencesStore {
   }
 
   toggleFavorite(href: string) {
-    if (this.favorites.includes(href)) {
-      this.favorites = this.favorites.filter((entry) => entry !== href);
-    } else {
-      if (this.favorites.length >= MAX_FAVORITES) return;
-      this.favorites = [...this.favorites, href];
-    }
-    persistFavorites(this.favorites);
+    if (!allowedFavoriteHrefs(this.mode).has(href)) return;
+    const current = this.favoritesByMode[this.mode];
+    const next = current.includes(href)
+      ? current.filter((entry) => entry !== href)
+      : current.length >= MAX_FAVORITES
+        ? current
+        : [...current, href];
+    if (next === current) return;
+    this.favoritesByMode[this.mode] = next;
+    persistFavorites(this.mode, next);
   }
 
   moveFavorite(href: string, direction: "up" | "down") {
-    const index = this.favorites.indexOf(href);
+    const current = this.favoritesByMode[this.mode];
+    const index = current.indexOf(href);
     if (index < 0) return;
     const target = direction === "up" ? index - 1 : index + 1;
-    if (target < 0 || target >= this.favorites.length) return;
-    const next = [...this.favorites];
+    if (target < 0 || target >= current.length) return;
+    const next = [...current];
     [next[index], next[target]] = [next[target], next[index]];
-    this.favorites = next;
-    persistFavorites(next);
+    this.favoritesByMode[this.mode] = next;
+    persistFavorites(this.mode, next);
   }
 
   resetFavorites() {
-    this.favorites = normalizeFavorites(DEFAULT_FAVORITE_HREFS);
-    persistFavorites(this.favorites);
+    const next = normalizeFavorites(DEFAULT_FAVORITE_HREFS, this.mode);
+    this.favoritesByMode[this.mode] = next;
+    persistFavorites(this.mode, next);
   }
 }
 

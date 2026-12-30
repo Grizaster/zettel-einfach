@@ -12,7 +12,7 @@
     Sparkles,
     Sun,
   } from "$lib/brand-icons";
-  import { FAVORITE_NAV_ITEMS } from "$lib/navigation";
+  import { navGroupsForMode } from "$lib/navigation";
   import { Button } from "$lib/ui";
   import { theme, type ThemeMode } from "$lib/theme.svelte";
   import {
@@ -71,6 +71,7 @@
       swatch: "var(--preset-wald-accent)",
     },
   ];
+  const favoriteItems = $derived(navGroupsForMode(uiPreferences.mode).flatMap((group) => group.items));
 </script>
 
 <SettingsShell page="/settings/appearance" description="So sieht Zettel auf diesem Rechner aus. Die Auswahl gilt sofort.">
@@ -196,7 +197,7 @@
       class="max-h-72 divide-y divide-border overflow-y-auto rounded-xl border border-input"
       aria-label="Seitenleisten-Einträge"
     >
-      {#each FAVORITE_NAV_ITEMS as item (item.href)}
+      {#each favoriteItems as item (item.href)}
         {@const pinned = uiPreferences.favorites.includes(item.href)}
         {@const index = uiPreferences.favorites.indexOf(item.href)}
         <li class="flex items-center gap-2 px-3 py-1.5">

@@ -130,10 +130,11 @@ function easyNavGroups(): NavGroup[] {
 const EASY_NAV_GROUPS = easyNavGroups();
 
 function withFavorites(groups: NavGroup[], favoriteHrefs: readonly string[]): NavGroup[] {
+  const allowedHrefs = new Set(groups.flatMap((group) => group.items.map((entry) => entry.href)));
   const favoriteItems: NavItem[] = [];
   const pinned = new Set<string>();
   for (const href of favoriteHrefs) {
-    if (pinned.has(href)) continue;
+    if (pinned.has(href) || !allowedHrefs.has(href)) continue;
     const item = NAV_ITEMS_BY_HREF.get(href);
     if (!item) continue;
     pinned.add(href);

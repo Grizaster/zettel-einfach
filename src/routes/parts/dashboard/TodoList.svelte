@@ -4,14 +4,15 @@
   import { generateExpenseAndOpen, generatingRecurringExpenseIds } from "../entity/recurring-expense";
   import type { TodoItem, TodoUrgency } from "./todo";
 
+  const VISIBLE_ROWS = 6;
   type Props = {
     items: TodoItem[];
     loading: boolean;
     error: string | null;
+    maxVisible?: number;
   };
-  let { items, loading, error }: Props = $props();
+  let { items, loading, error, maxVisible = VISIBLE_ROWS }: Props = $props();
 
-  const VISIBLE_ROWS = 6;
   const DOT_CLASS: Record<TodoUrgency, string> = {
     late: "bg-status-bad",
     due: "bg-status-warn",
@@ -19,8 +20,8 @@
   };
 
   let expanded = $state(false);
-  const visible = $derived(expanded ? items : items.slice(0, VISIBLE_ROWS));
-  const hiddenCount = $derived(items.length - VISIBLE_ROWS);
+  const visible = $derived(expanded ? items : items.slice(0, maxVisible));
+  const hiddenCount = $derived(Math.max(0, items.length - maxVisible));
 </script>
 
 <section>

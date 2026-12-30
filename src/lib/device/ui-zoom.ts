@@ -15,6 +15,7 @@ export function applyUiZoom(scale: number) {
       .setZoom(factor)
       .catch((err) => {
         console.error("Zoom konnte nicht gesetzt werden:", err);
+        document.documentElement.style.setProperty("zoom", String(factor));
       });
     return;
   }

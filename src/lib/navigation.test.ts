@@ -97,6 +97,14 @@ describe("navGroupsForMode", () => {
     expect(groups[0].items.map((entry) => entry.href)).toEqual(["/invoices"]);
     expect(navGroupsForMode("easy", ["/gone"])).toEqual(navGroupsForMode("easy"));
   });
+
+  it("never shows Pro-only favorites in Easy", () => {
+    const groups = navGroupsForMode("easy", ["/offers", "/invoices"]);
+
+    expect(groups[0].label).toBe("Favoriten");
+    expect(groups[0].items.map((entry) => entry.href)).toEqual(["/invoices"]);
+    expect(groups.flatMap((group) => group.items.map((entry) => entry.href))).not.toContain("/offers");
+  });
 });
 
 describe("isNavItemActive", () => {

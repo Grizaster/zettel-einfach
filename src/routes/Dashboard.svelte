@@ -1,6 +1,6 @@
 <script lang="ts">
   import { errorMessage } from "$lib/utils/error-message";
-  import { link, push } from "svelte-spa-router";
+  import { push } from "svelte-spa-router";
   import { Button, Card, DropdownItem, DropdownMenu, MoreActionsTrigger, PageHeader, toast } from "$lib/ui";
   import { FileText, Plus, UserPlus } from "$lib/brand-icons";
   import { uiPreferences } from "$lib/ui-preferences.svelte";
@@ -71,6 +71,7 @@
   });
 
   $effect(() => {
+    if (easy) return;
     periodData.reload();
     taxReserve.reload();
   });
@@ -111,8 +112,7 @@
         })
       : [],
   );
-  // Easy mode keeps the start page to the three most pressing tasks; the list's own empty state stays.
-  const todoItemsForMode = $derived(easy ? todoItems.slice(0, 3) : todoItems);
+  // The dashboard keeps the full task list and lets TodoList show the first three rows in Easy mode.
   const months = $derived(
     settled
       ? incomeMonths(settled.revenueByMonth, settled.expensesByMonth, settled.lastYearRevenueByMonth, now)
@@ -158,30 +158,29 @@
           Neuer Kunde
         </DropdownItem>
       </DropdownMenu>
+      <Button onclick={() => push("/invoices/new")}>
+        <Plus />
+        Neue Rechnung
+      </Button>
     {/if}
-    <Button onclick={() => push("/invoices/new")}>
-      <Plus />
-      Neue Rechnung
-    </Button>
   {/snippet}
 </PageHeader>
 
 {#if easy}
   <p class="mb-5 text-[13px] text-muted-foreground">
     Einfach-Modus: nur die wichtigsten Aufgaben. Alle Funktionen findest du im
-    <a
-      href="/settings/appearance"
-      use:link
+    <button
+      type="button"
       class="font-semibold underline decoration-line-strong underline-offset-2 hover:text-foreground hover:decoration-foreground"
+      onclick={() => uiPreferences.setMode("pro")}
     >
       Profi-Modus
-    </a>.
+    </button>.
   </p>
 
   <Card class="mb-8 gap-0 p-4">
     <div class="grid grid-cols-1 gap-3 @2xl:grid-cols-3">
       <Button
-        variant="outline"
         size="lg"
         href="/invoices/new"
         class="h-12 justify-start px-4 text-[15px] @2xl:justify-center"
@@ -212,7 +211,7 @@
 {/if}
 
 <div class="mb-8 grid grid-cols-1 items-start gap-x-6 gap-y-8 @5xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-  <TodoList items={todoItemsForMode} loading={overview.loading && !overviewData} error={overview.error} />
+  <TodoList items={todoItems} maxVisible={easy ? 3 : 6} loading={overview.loading && !overviewData} error={overview.error} />
   {#if easy}
     <ReceivablesCard
       loading={overview.loading && !overviewData}
