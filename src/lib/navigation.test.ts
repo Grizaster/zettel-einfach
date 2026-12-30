@@ -54,6 +54,49 @@ describe("navGroupsForMode", () => {
       expect(hrefs).not.toContain(SETTINGS_NAV_ITEM.href);
     }
   });
+
+  it("keeps the plain Easy navigation when called with an empty favorites list", () => {
+    expect(navGroupsForMode("easy", [])).toEqual(navGroupsForMode("easy"));
+    expect(navGroupsForMode("easy", []).flatMap((group) => group.items.map((entry) => entry.href))).toEqual([
+      "/",
+      "/invoices",
+      "/customers",
+      "/catalog",
+      "/expenses",
+    ]);
+  });
+
+  it("puts Easy favorites first and removes them from the flat group", () => {
+    const groups = navGroupsForMode("easy", ["/customers", "/invoices"]);
+
+    expect(groups[0].label).toBe("Favoriten");
+    expect(groups[0].items.map((entry) => entry.href)).toEqual(["/customers", "/invoices"]);
+    expect(groups[1].label).toBeNull();
+    expect(groups[1].items.map((entry) => entry.href)).toEqual(["/", "/catalog", "/expenses"]);
+    const hrefs = groups.flatMap((group) => group.items.map((entry) => entry.href));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+  });
+
+  it("puts Pro favorites first and removes them from their original groups", () => {
+    const groups = navGroupsForMode("pro", ["/invoices", "/customers"]);
+
+    expect(groups[0].label).toBe("Favoriten");
+    expect(groups[0].items.map((entry) => entry.href)).toEqual(["/invoices", "/customers"]);
+    const rest = groups.slice(1).flatMap((group) => group.items.map((entry) => entry.href));
+    expect(rest).not.toContain("/invoices");
+    expect(rest).not.toContain("/customers");
+    const hrefs = groups.flatMap((group) => group.items.map((entry) => entry.href));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    expect(hrefs).toEqual(expect.arrayContaining(NAV_GROUPS.flatMap((group) => group.items.map((entry) => entry.href))));
+  });
+
+  it("ignores unknown or stale favorite hrefs", () => {
+    const groups = navGroupsForMode("pro", ["/gone", "/invoices", "/gone"]);
+
+    expect(groups[0].label).toBe("Favoriten");
+    expect(groups[0].items.map((entry) => entry.href)).toEqual(["/invoices"]);
+    expect(navGroupsForMode("easy", ["/gone"])).toEqual(navGroupsForMode("easy"));
+  });
 });
 
 describe("isNavItemActive", () => {

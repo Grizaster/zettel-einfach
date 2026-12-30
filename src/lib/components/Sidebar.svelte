@@ -80,7 +80,7 @@
 
   <!-- Safety net for windows below the designed height; the footer stays pinned. The negative margin keeps the active bar, which sits outside the link, from being clipped; the vertical padding does the same for the focus ring. -->
   <nav aria-label="Hauptnavigation" class="-mx-2.5 mt-2.5 flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 py-1">
-    {#each navGroupsForMode(uiPreferences.mode) as group (group.label ?? "root")}
+    {#each navGroupsForMode(uiPreferences.mode, uiPreferences.favorites) as group (group.label ?? "root")}
       <div role="group" aria-label={group.label ?? undefined} class="flex flex-col">
         {#if group.label}
           <div class="px-2.5 pt-3.5 pb-[5px] text-[11.5px] font-bold text-sidebar-muted opacity-70">

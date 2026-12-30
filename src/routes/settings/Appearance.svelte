@@ -1,8 +1,22 @@
 <script lang="ts">
   import SettingsShell from "./SettingsShell.svelte";
-  import { Monitor, MonitorCog, Moon, Palette, Scale, Sparkles, Sun } from "$lib/brand-icons";
+  import {
+    ArrowDown,
+    ArrowUp,
+    Check,
+    Monitor,
+    MonitorCog,
+    Moon,
+    Palette,
+    Scale,
+    Sparkles,
+    Sun,
+  } from "$lib/brand-icons";
+  import { FAVORITE_NAV_ITEMS } from "$lib/navigation";
+  import { Button } from "$lib/ui";
   import { theme, type ThemeMode } from "$lib/theme.svelte";
   import {
+    MAX_FAVORITES,
     uiPreferences,
     type DesignPreset,
     type UiMode,
@@ -166,5 +180,64 @@
         </button>
       {/each}
     </div>
+  </section>
+
+  <section class="mt-6" aria-labelledby="favorites-heading">
+    <div class="flex items-center justify-between gap-3">
+      <h3 id="favorites-heading" class="text-sm font-bold">Favoriten</h3>
+      <Button variant="outline" size="sm" onclick={() => uiPreferences.resetFavorites()}>
+        Standard wiederherstellen
+      </Button>
+    </div>
+    <p class="mt-1 mb-2.5 text-[13px] text-muted-foreground">
+      Diese Einträge stehen oben in der Seitenleiste. Maximal {MAX_FAVORITES}.
+    </p>
+    <ul
+      class="max-h-72 divide-y divide-border overflow-y-auto rounded-xl border border-input"
+      aria-label="Seitenleisten-Einträge"
+    >
+      {#each FAVORITE_NAV_ITEMS as item (item.href)}
+        {@const pinned = uiPreferences.favorites.includes(item.href)}
+        {@const index = uiPreferences.favorites.indexOf(item.href)}
+        <li class="flex items-center gap-2 px-3 py-1.5">
+          <item.icon class="size-4 shrink-0 text-muted-foreground" filled={pinned} />
+          <span class="flex-1 truncate text-[13px] font-semibold">{item.label}</span>
+          <Button
+            variant={pinned ? "outline" : "ghost"}
+            size="sm"
+            class="w-[106px] justify-start"
+            aria-pressed={pinned}
+            disabled={!pinned && uiPreferences.favorites.length >= MAX_FAVORITES}
+            title={!pinned && uiPreferences.favorites.length >= MAX_FAVORITES ? `Maximal ${MAX_FAVORITES} Favoriten` : undefined}
+            onclick={() => uiPreferences.toggleFavorite(item.href)}
+          >
+            <Check class={cn("size-4", !pinned && "opacity-25")} />
+            {pinned ? "Angeheftet" : "Anheften"}
+          </Button>
+          <div class="flex shrink-0 items-center">
+            <Button
+              variant="ghost"
+              size="icon"
+              class="size-7"
+              aria-label="{item.label} nach oben verschieben"
+              disabled={!pinned || index <= 0}
+              onclick={() => uiPreferences.moveFavorite(item.href, "up")}
+            >
+              <ArrowUp class="size-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              class="size-7"
+              aria-label="{item.label} nach unten verschieben"
+              disabled={!pinned || index < 0 || index >= uiPreferences.favorites.length - 1}
+              onclick={() => uiPreferences.moveFavorite(item.href, "down")}
+            >
+              <ArrowDown class="size-4" />
+            </Button>
+          </div>
+        </li>
+      {/each}
+    </ul>
   </section>
 </SettingsShell>

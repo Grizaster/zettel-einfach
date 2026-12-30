@@ -108,6 +108,9 @@ const NAV_ITEMS_BY_HREF = new Map(
   NAV_GROUPS.flatMap((group) => group.items).map((item) => [item.href, item] as const),
 );
 
+/** Every sidebar entry that can be pinned as a favorite, in their normal navigation order. */
+export const FAVORITE_NAV_ITEMS: readonly NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
+
 /** The deliberately small, flat sidebar of the simple mode; its entries keep the labels and icons of the pro navigation. */
 const EASY_HREFS = ["/", "/invoices", "/customers", "/catalog", "/expenses"] as const;
 
@@ -126,9 +129,29 @@ function easyNavGroups(): NavGroup[] {
 
 const EASY_NAV_GROUPS = easyNavGroups();
 
-/** The sidebar for the chosen UI mode: Easy stays small and flat, Pro shows every area. */
-export function navGroupsForMode(mode: UiMode): NavGroup[] {
-  return mode === "pro" ? NAV_GROUPS : EASY_NAV_GROUPS;
+function withFavorites(groups: NavGroup[], favoriteHrefs: readonly string[]): NavGroup[] {
+  const favoriteItems: NavItem[] = [];
+  const pinned = new Set<string>();
+  for (const href of favoriteHrefs) {
+    if (pinned.has(href)) continue;
+    const item = NAV_ITEMS_BY_HREF.get(href);
+    if (!item) continue;
+    pinned.add(href);
+    favoriteItems.push(item);
+  }
+  if (favoriteItems.length === 0) return groups;
+
+  const remainingGroups = groups
+    .map((group) => ({ label: group.label, items: group.items.filter((item) => !pinned.has(item.href)) }))
+    .filter((group) => group.items.length > 0);
+
+  return [{ label: "Favoriten", items: favoriteItems }, ...remainingGroups];
+}
+
+/** The sidebar for the chosen UI mode: Easy stays small and flat, Pro shows every area. Favorites move to a group on top. */
+export function navGroupsForMode(mode: UiMode, favoriteHrefs: readonly string[] = []): NavGroup[] {
+  const groups = mode === "pro" ? NAV_GROUPS : EASY_NAV_GROUPS;
+  return favoriteHrefs.length === 0 ? groups : withFavorites(groups, favoriteHrefs);
 }
 
 /** Settings sit in the sidebar footer, outside the groups. */
