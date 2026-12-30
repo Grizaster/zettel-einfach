@@ -1,7 +1,7 @@
 <script lang="ts">
   import { errorMessage } from "$lib/utils/error-message";
   import { push } from "svelte-spa-router";
-  import { Button, Card, DropdownItem, DropdownMenu, MoreActionsTrigger, PageHeader, toast } from "$lib/ui";
+  import { Button, Card, DropdownItem, DropdownMenu, HelpTip, MoreActionsTrigger, PageHeader, toast } from "$lib/ui";
   import { FileText, Plus, UserPlus } from "$lib/brand-icons";
   import { uiPreferences } from "$lib/ui-preferences.svelte";
   import PeriodSwitcher from "$lib/components/PeriodSwitcher.svelte";
@@ -145,7 +145,14 @@
   <SetupChecklist steps={setupSteps} />
 {/if}
 
-<PageHeader title="Übersicht" subtitle={today}>
+<PageHeader
+  title="Übersicht"
+  subtitle={today}
+  help={{
+    title: "Übersicht",
+    text: "Die Startseite zeigt, was gerade wichtig ist: offene Rechnungen, anstehende Aufgaben und den Schnellstart. Die fünf Bereiche in der Seitenleiste decken den Alltag ab; alles Weitere steht im Profi-Modus.",
+  }}
+>
   {#snippet actions()}
     {#if !easy}
       <PeriodSwitcher {period} onChange={(p) => (period = p)} />
@@ -168,44 +175,63 @@
 
 {#if easy}
   <p class="mb-5 text-[13px] text-muted-foreground">
-    Einfach-Modus: nur die wichtigsten Aufgaben. Alle Funktionen findest du im
+    Einfach-Modus: nur die wichtigsten Aufgaben. Alle Funktionen stehen im
     <button
       type="button"
       class="font-semibold underline decoration-line-strong underline-offset-2 hover:text-foreground hover:decoration-foreground"
       onclick={() => uiPreferences.setMode("pro")}
     >
       Profi-Modus
-    </button>.
+    </button>
+    bereit.
   </p>
 
   <Card class="mb-8 gap-0 p-4">
     <div class="grid grid-cols-1 gap-3 @2xl:grid-cols-3">
-      <Button
-        size="lg"
-        href="/invoices/new"
-        class="h-12 justify-start px-4 text-[15px] @2xl:justify-center"
-      >
-        <Plus />
-        Neue Rechnung
-      </Button>
-      <Button
-        variant="outline"
-        size="lg"
-        href="/invoices"
-        class="h-12 justify-start px-4 text-[15px] @2xl:justify-center"
-      >
-        <FileText />
-        Rechnungen ansehen
-      </Button>
-      <Button
-        variant="outline"
-        size="lg"
-        href="/customers/new"
-        class="h-12 justify-start px-4 text-[15px] @2xl:justify-center"
-      >
-        <UserPlus />
-        Neuer Kunde
-      </Button>
+      <div class="flex min-w-0 items-center gap-1.5">
+        <Button
+          size="lg"
+          href="/invoices/new"
+          class="h-12 min-w-0 flex-1 shrink justify-start px-4 text-[15px] @2xl:justify-center"
+        >
+          <Plus />
+          Neue Rechnung
+        </Button>
+        <HelpTip
+          title="Neue Rechnung"
+          text="Öffnet das Formular für eine neue Rechnung. Kunde wählen oder neu anlegen, Positionen eintragen und den Entwurf speichern."
+        />
+      </div>
+      <div class="flex min-w-0 items-center gap-1.5">
+        <Button
+          variant="outline"
+          size="lg"
+          href="/invoices"
+          class="h-12 min-w-0 flex-1 shrink justify-start px-4 text-[15px] @2xl:justify-center"
+        >
+          <FileText />
+          Rechnungen ansehen
+        </Button>
+        <HelpTip
+          title="Rechnungen ansehen"
+          text="Zeigt alle Rechnungen mit Status, Betrag und Zahlungsstand. Dort lassen sich Rechnungen öffnen, als bezahlt markieren oder als PDF speichern."
+        />
+      </div>
+      <div class="flex min-w-0 items-center gap-1.5">
+        <Button
+          variant="outline"
+          size="lg"
+          href="/customers/new"
+          class="h-12 min-w-0 flex-1 shrink justify-start px-4 text-[15px] @2xl:justify-center"
+        >
+          <UserPlus />
+          Neuer Kunde
+        </Button>
+        <HelpTip
+          title="Neuer Kunde"
+          text="Legt einen neuen Kunden mit Anschrift und Kontaktdaten an. Kunden können auch direkt im Rechnungsformular neu erstellt werden."
+        />
+      </div>
     </div>
   </Card>
 {/if}

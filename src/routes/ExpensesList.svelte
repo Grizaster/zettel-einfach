@@ -209,10 +209,16 @@
   }
 </script>
 
-<PageHeader title="Ausgaben">
+<PageHeader
+  title="Ausgaben"
+  help={{
+    title: "Ausgaben",
+    text: "Erfasste Betriebsausgaben und Belege mit Betrag und Zahlungsstand. „Eingangsordner“ öffnet den Ordner mit abgelegten Belegen; „Ausgabe erfassen“ legt einen neuen Beleg an.",
+  }}
+>
   {#snippet actions()}
-    <Button variant="outline" onclick={openFolder}>Eingangsordner</Button>
-    <Button onclick={() => push("/expenses/new")}>
+    <Button variant="outline" onclick={openFolder} title="Ordner mit den abgelegten Eingangsbelegen öffnen">Eingangsordner</Button>
+    <Button onclick={() => push("/expenses/new")} title="Neue Ausgabe mit Beleg erfassen">
       <Plus />
       Ausgabe erfassen
     </Button>

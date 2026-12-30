@@ -94,7 +94,13 @@
   const editCustomer = (c: Customer) => push(`/customers/${c.id}/edit`);
 </script>
 
-<PageHeader title="Kunden">
+<PageHeader
+  title="Kunden"
+  help={{
+    title: "Kunden",
+    text: "Alle Kunden mit Umsatz und offenen Beträgen. Ein Klick auf eine Zeile öffnet die Kundendetails; „Neuer Kunde“ legt einen neuen Datensatz an.",
+  }}
+>
   {#snippet actions()}
     <Button onclick={() => push("/customers/new")}>
       <Plus />

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   NAV_GROUPS,
+  HELP_NAV_ITEM,
   SETTINGS_NAV_ITEM,
   SETTINGS_PAGES,
   isNavItemActive,
@@ -104,6 +105,12 @@ describe("navGroupsForMode", () => {
     expect(groups[0].label).toBe("Favoriten");
     expect(groups[0].items.map((entry) => entry.href)).toEqual(["/invoices"]);
     expect(groups.flatMap((group) => group.items.map((entry) => entry.href))).not.toContain("/offers");
+  });
+
+  it("describes every navigation entry so it can explain itself", () => {
+    for (const entry of [...items, SETTINGS_NAV_ITEM, HELP_NAV_ITEM]) {
+      expect(entry.description?.trim(), entry.href).toBeTruthy();
+    }
   });
 });
 

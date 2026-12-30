@@ -4,7 +4,7 @@
   import { centsToEur } from "$lib/utils/money";
   import AgeBar from "$lib/components/charts/AgeBar.svelte";
   import { link } from "svelte-spa-router";
-  import { Card } from "$lib/ui";
+  import { Card, HelpTip } from "$lib/ui";
   import { pluralize } from "../entity/format";
   import { OPEN_INVOICES_HREF } from "../list/invoice-tabs";
 
@@ -33,11 +33,16 @@
 </script>
 
 <Card class="gap-0 p-5">
-  <div class="mb-2.5 flex items-baseline gap-2.5">
+  <div class="mb-2.5 flex items-center gap-1.5">
     <h2>Offene Forderungen</h2>
+    <HelpTip
+      title="Offene Forderungen"
+      text="Summe aller Rechnungen, die noch nicht bezahlt sind. Die Balken zeigen, wie lange sie schon offen sind; überfällige Rechnungen stehen anteilig darin. „Alle ansehen“ öffnet die Rechnungsliste."
+    />
     <a
       href={OPEN_INVOICES_HREF}
       use:link
+      title="Offene Rechnungen in der Liste ansehen"
       class="ml-auto text-[13px] font-semibold text-muted-foreground hover:text-foreground"
     >
       Alle ansehen

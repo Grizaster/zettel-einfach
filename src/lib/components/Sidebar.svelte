@@ -1,7 +1,7 @@
 <script lang="ts">
   import { link, router } from "svelte-spa-router";
   import { Search } from "$lib/brand-icons";
-  import { SETTINGS_NAV_ITEM, isNavItemActive, navGroupsForMode, type NavItem } from "$lib/navigation";
+  import { HELP_NAV_ITEM, SETTINGS_NAV_ITEM, isNavItemActive, navGroupsForMode, type NavItem } from "$lib/navigation";
   import { followOverdueChanges, overdueInvoices, refreshOverdueCount } from "$lib/overdue-count.svelte";
   import { uiPreferences } from "$lib/ui-preferences.svelte";
   import { cn } from "$lib/utils";
@@ -39,6 +39,7 @@
   <a
     href={item.href}
     use:link
+    title={item.description}
     aria-current={active ? "page" : undefined}
     class={cn(
       "relative flex h-[34px] items-center gap-2.5 rounded-lg px-2.5 font-semibold transition-colors",
@@ -71,6 +72,7 @@
     type="button"
     onclick={onOpenSearch}
     aria-label="Globale Suche ({searchShortcut})"
+    title="Seite oder Befehl suchen und direkt öffnen ({searchShortcut})"
     class="flex h-[34px] w-full items-center gap-2 rounded-md border border-sidebar-line bg-sidebar-hover px-2.5 text-[13px] text-sidebar-muted transition-colors hover:text-sidebar-foreground"
   >
     <Search class="size-4 shrink-0" />
@@ -96,6 +98,7 @@
 
   <div class="border-t border-sidebar-line pt-2.5">
     <nav aria-label="System" class="mb-1.5 flex flex-col">
+      {@render navLink(HELP_NAV_ITEM)}
       {@render navLink(SETTINGS_NAV_ITEM)}
     </nav>
     {#if connected}

@@ -378,6 +378,10 @@
   title={documentTitle}
   subtitle={draftLabel ? `${draftLabel} · Du schreibst direkt auf dem Blatt.` : "Du schreibst direkt auf dem Blatt. Es ist an das spätere PDF angelehnt."}
   back={{ href: "/invoices", label: "Rechnungen" }}
+  help={{
+    title: "Rechnung schreiben",
+    text: "Auf dem Blatt wie im späteren PDF ausfüllen: Kunde, Datum, Positionen und Zahlungsziel. „Entwurf speichern“ legt die Rechnung nur an; prüfen, ausstellen und versenden erfolgt danach in der Rechnungsansicht.",
+  }}
 />
 
 {#if loading}

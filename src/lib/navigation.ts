@@ -6,6 +6,7 @@ import {
   Clock,
   Download,
   FileInput,
+  FileQuestion,
   FileSpreadsheet,
   FileSignature,
   FileText,
@@ -31,6 +32,8 @@ export type NavItem = {
   match?: string[];
   /** Extra palette search terms, e.g. the entry's former names. */
   keywords?: string;
+  /** One plain sentence shown as a tooltip and used by the help text, so every entry explains itself. */
+  description?: string;
   /** Shows the number of overdue invoices next to the label in the sidebar. */
   showsOverdueCount?: boolean;
 };
@@ -40,21 +43,46 @@ export type NavGroup = { label: string | null; items: NavItem[] };
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: null,
-    items: [{ href: "/", label: "Übersicht", icon: LayoutDashboard, keywords: "dashboard start" }],
+    items: [
+      {
+        href: "/",
+        label: "Übersicht",
+        icon: LayoutDashboard,
+        keywords: "dashboard start",
+        description: "Startseite mit offenen Forderungen und den nächsten Aufgaben.",
+      },
+    ],
   },
   {
     label: "Verkauf",
     items: [
-      { href: "/offers", label: "Angebote", icon: FileSignature },
+      {
+        href: "/offers",
+        label: "Angebote",
+        icon: FileSignature,
+        description: "Angebote schreiben, versenden und ihren Status verfolgen.",
+      },
       {
         href: "/invoices",
         label: "Rechnungen",
         icon: FileText,
         match: ["/reminders", "/recurring"],
         showsOverdueCount: true,
+        description: "Rechnungen schreiben, prüfen, bezahlt markieren und Mahnungen verwalten.",
       },
-      { href: "/time", label: "Zeiten", icon: Clock, keywords: "zeiterfassung stunden" },
-      { href: "/catalog", label: "Katalog", icon: Package },
+      {
+        href: "/time",
+        label: "Zeiten",
+        icon: Clock,
+        keywords: "zeiterfassung stunden",
+        description: "Arbeitszeiten erfassen und später auf Rechnungen abrechnen.",
+      },
+      {
+        href: "/catalog",
+        label: "Katalog",
+        icon: Package,
+        description: "Wiederkehrende Leistungen und Artikel für Rechnungen anlegen.",
+      },
     ],
   },
   {
@@ -66,14 +94,25 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: FileInput,
         match: ["/recurring-expenses"],
         keywords: "eingangsrechnungen belege",
+        description: "Belege und Betriebsausgaben erfassen und ihrer Kategorie zuordnen.",
       },
     ],
   },
   {
     label: "Kontakte",
     items: [
-      { href: "/customers", label: "Kunden", icon: Users },
-      { href: "/vendors", label: "Lieferanten", icon: Truck },
+      {
+        href: "/customers",
+        label: "Kunden",
+        icon: Users,
+        description: "Kunden mit Anschrift, Kontakt und Zahlungsdaten verwalten.",
+      },
+      {
+        href: "/vendors",
+        label: "Lieferanten",
+        icon: Truck,
+        description: "Lieferanten und deren Anschrift für Ausgaben verwalten.",
+      },
     ],
   },
   {
@@ -84,6 +123,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "Auswertungen",
         icon: BarChart3,
         match: ["/export", "/validate"],
+        description: "Steuerberichte, EÜR und exportierte Daten für die Steuerberatung vorbereiten.",
       },
       {
         href: "/transactions",
@@ -92,14 +132,22 @@ export const NAV_GROUPS: NavGroup[] = [
         match: ["/flat-rates"],
         keywords:
           "sonstige einnahmen ausgaben ohne rechnung privatentnahme privateinlage steuerzahlung vorauszahlung erstattung finanzamt bar kasse",
+        description: "Sonstige Einnahmen und Ausgaben ohne Rechnung erfassen.",
       },
       {
         href: "/assets",
         label: "Anlagen",
         icon: Building2,
         keywords: "anlagevermögen anlageverzeichnis afa abschreibung aveür gwg sammelposten firmenwagen",
+        description: "Anlagevermögen, Abschreibungen und Anschaffungskosten verwalten.",
       },
-      { href: "/bank-import", label: "Bank-Abgleich", icon: Landmark, keywords: "bank-import kontoauszug" },
+      {
+        href: "/bank-import",
+        label: "Bank-Abgleich",
+        icon: Landmark,
+        keywords: "bank-import kontoauszug",
+        description: "Kontoauszüge importieren und Zahlungen den Rechnungen zuordnen.",
+      },
     ],
   },
 ];
@@ -160,6 +208,15 @@ export const SETTINGS_NAV_ITEM: NavItem = {
   href: "/settings",
   label: "Einstellungen",
   icon: SettingsIcon,
+  description: "Firmendaten, Darstellung, Export, Backup und Zettel Server einstellen.",
+};
+
+/** The local help page; also reachable with F1. */
+export const HELP_NAV_ITEM: NavItem = {
+  href: "/hilfe",
+  label: "Hilfe",
+  icon: FileQuestion,
+  description: "Kurze Antworten zu Rechnungen, Kunden, Aufgaben und Einstellungen (F1).",
 };
 
 export type ReportPage = { href: string; label: string; description: string; icon: NavItem["icon"]; keywords?: string };
@@ -255,6 +312,7 @@ export const PALETTE_DESTINATIONS: NavItem[] = [
   ...TRANSACTION_SUBPAGES,
   ...REPORT_PAGES,
   SETTINGS_NAV_ITEM,
+  HELP_NAV_ITEM,
 ];
 
 function startsWithPath(location: string, prefix: string): boolean {

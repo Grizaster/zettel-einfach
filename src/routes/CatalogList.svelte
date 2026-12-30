@@ -87,6 +87,10 @@
 <PageHeader
   title="Katalog"
   subtitle="Leistungen und Artikel, die du immer wieder in Rechnungen, Angeboten und Ausgaben verwendest."
+  help={{
+    title: "Katalog",
+    text: "Wiederkehrende Leistungen und Artikel mit Preis und Umsatzsteuer. Beim Schreiben einer Rechnung lassen sich diese Einträge direkt übernehmen.",
+  }}
 >
   {#snippet actions()}
     <Button onclick={() => push("/catalog/new")}>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from "$lib/ui";
+  import { Button, HelpTip } from "$lib/ui";
   import { generateInvoiceAndOpen, generatingRecurringIds } from "../entity/recurring";
   import { generateExpenseAndOpen, generatingRecurringExpenseIds } from "../entity/recurring-expense";
   import type { TodoItem, TodoUrgency } from "./todo";
@@ -25,7 +25,13 @@
 </script>
 
 <section>
-  <h2 class="mb-2.5">Zu erledigen</h2>
+  <div class="mb-2.5 flex items-center gap-1.5">
+    <h2>Zu erledigen</h2>
+    <HelpTip
+      title="Zu erledigen"
+      text="Hier stehen die nächsten Schritte: überfällige Rechnungen, wiederkehrende Rechnungen, Entwürfe oder fehlende Belege. Der Punkt markiert die Dringlichkeit; die Schaltfläche rechts führt direkt zum passenden Schritt."
+    />
+  </div>
   {#if error}
     <p class="text-sm text-destructive">Die Liste konnte nicht geladen werden: {error}</p>
   {:else if loading}

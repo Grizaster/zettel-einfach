@@ -52,6 +52,7 @@
   import SettingsServer from "./routes/settings/Server.svelte";
   import SettingsUpdates from "./routes/settings/Updates.svelte";
   import SettingsAdvanced from "./routes/settings/Advanced.svelte";
+  import Help from "./routes/Help.svelte";
   import Export from "./routes/Export.svelte";
   import ReportsHub from "./routes/ReportsHub.svelte";
   import NotFound from "./routes/NotFound.svelte";
@@ -182,6 +183,7 @@
     "/settings/server": SettingsServer,
     "/settings/updates": SettingsUpdates,
     "/settings/advanced": SettingsAdvanced,
+    "/hilfe": Help,
     "/export": Export,
     "*": NotFound,
   } as never;

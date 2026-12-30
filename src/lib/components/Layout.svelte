@@ -145,8 +145,14 @@
       .catch((e) => console.error("Reading the window title failed", e));
   });
 
-  // The modifier makes Ctrl/Cmd+K unambiguous, so it opens the palette even while a field has focus.
+  // F1 opens the local help from anywhere; the modifier makes Ctrl/Cmd+K unambiguous, so it opens
+  // the palette even while a field has focus.
   function onGlobalKey(e: KeyboardEvent) {
+    if (e.key === "F1") {
+      e.preventDefault();
+      push("/hilfe");
+      return;
+    }
     const modifierPressed = isMac ? e.metaKey : e.ctrlKey;
     if (!modifierPressed || e.key.toLowerCase() !== "k") return;
     if (paletteOpen) return;

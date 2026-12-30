@@ -164,7 +164,13 @@
   }
 </script>
 
-<PageHeader title="Rechnungen">
+<PageHeader
+  title="Rechnungen"
+  help={{
+    title: "Rechnungen",
+    text: "Alle Rechnungen mit Status und Zahlungsstand. Die Tabs oben filtern nach offenen, bezahlten und überfälligen Rechnungen; „Neue Rechnung“ startet ein neues Formular.",
+  }}
+>
   {#snippet actions()}
     <Button onclick={() => push("/invoices/new")}>
       <Plus />

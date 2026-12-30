@@ -91,7 +91,14 @@
   }
 </script>
 
-<PageHeader title={mode === "new" ? "Neuer Kunde" : "Kunde bearbeiten"} back={{ href: backRoute, label: backLabel }} />
+<PageHeader
+  title={mode === "new" ? "Neuer Kunde" : "Kunde bearbeiten"}
+  back={{ href: backRoute, label: backLabel }}
+  help={{
+    title: "Kunde",
+    text: "Hier Name, Anschrift und Kontaktdaten des Kunden erfassen. Diese Angaben erscheinen auf Rechnungen und Angeboten; weitere Felder können später ergänzt werden.",
+  }}
+/>
 
 {#if entity.loading}
   <p class="text-sm text-muted-foreground">Lade…</p>

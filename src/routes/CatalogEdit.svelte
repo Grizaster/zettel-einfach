@@ -98,6 +98,10 @@
 <PageHeader
   title={mode === "new" ? "Neuer Katalog-Eintrag" : "Eintrag bearbeiten"}
   back={{ href: LIST_ROUTE, label: "Katalog" }}
+  help={{
+    title: "Katalog-Eintrag",
+    text: "Name, Beschreibung, Einheit, Preis und Umsatzsteuer festlegen. Der Eintrag steht danach beim Schreiben von Rechnungen und Angeboten direkt zur Auswahl.",
+  }}
 />
 
 {#if entity.loading}

@@ -610,6 +610,10 @@
         : "Lade den Beleg hoch oder trage die Angaben von Hand ein."
       : selectedVendor?.name}
     back={bookingId !== null ? { href: BANK_ROUTE, label: "Bank-Abgleich" } : { href: "/expenses", label: "Ausgaben" }}
+    help={{
+      title: "Ausgabe erfassen",
+      text: "Beleg hochladen oder die Angaben von Hand eintragen: Lieferant, Datum, Betrag und Kategorie. Der Beleg bleibt in Zettel gespeichert und zählt als Betriebsausgabe.",
+    }}
   >
     {#snippet actions()}
       {#if id !== null}

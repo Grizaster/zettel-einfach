@@ -31,6 +31,7 @@ export { default as SortableTh } from "./SortableTh.svelte";
 export { default as BulkActionBar } from "./BulkActionBar.svelte";
 export { default as EmptyState } from "./EmptyState.svelte";
 export { default as PageHeader } from "./PageHeader.svelte";
+export { default as HelpTip } from "./HelpTip.svelte";
 export { default as Tabs } from "./Tabs.svelte";
 export { default as Segmented } from "./Segmented.svelte";
 export { default as SaveBar } from "./SaveBar.svelte";

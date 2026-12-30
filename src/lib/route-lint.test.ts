@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import appSource from "../App.svelte?raw";
-import { CREATE_ACTIONS, NAV_GROUPS, PALETTE_DESTINATIONS, REPORT_PAGES, SETTINGS_NAV_ITEM, SETTINGS_PAGES } from "./navigation";
+import { CREATE_ACTIONS, HELP_NAV_ITEM, NAV_GROUPS, PALETTE_DESTINATIONS, REPORT_PAGES, SETTINGS_NAV_ITEM, SETTINGS_PAGES } from "./navigation";
 
 // Every file that can send the user somewhere, apart from tests and migrations.
 const SOURCES = import.meta.glob<string>(
@@ -58,6 +58,7 @@ describe("route table", () => {
   it("sends the navigation entries somewhere that exists", () => {
     const hrefs = [
       ...NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href)),
+      HELP_NAV_ITEM.href,
       SETTINGS_NAV_ITEM.href,
       ...SETTINGS_PAGES.map((page) => page.href),
       ...REPORT_PAGES.map((page) => page.href),

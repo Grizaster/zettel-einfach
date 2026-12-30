@@ -13,7 +13,7 @@
     Sun,
   } from "$lib/brand-icons";
   import { navGroupsForMode } from "$lib/navigation";
-  import { Button } from "$lib/ui";
+  import { Button, HelpTip } from "$lib/ui";
   import { theme, type ThemeMode } from "$lib/theme.svelte";
   import {
     MAX_FAVORITES,
@@ -185,8 +185,19 @@
 
   <section class="mt-6" aria-labelledby="favorites-heading">
     <div class="flex items-center justify-between gap-3">
-      <h3 id="favorites-heading" class="text-sm font-bold">Favoriten</h3>
-      <Button variant="outline" size="sm" onclick={() => uiPreferences.resetFavorites()}>
+      <div class="flex items-center gap-1.5">
+        <h3 id="favorites-heading" class="text-sm font-bold">Favoriten</h3>
+        <HelpTip
+          title="Favoriten"
+          text="Favoriten stehen oben in der Seitenleiste und lassen sich mit den Pfeilen sortieren. Maximal sechs pro Modus; im Einfach-Modus stehen nur die fünf einfachen Bereiche zur Auswahl."
+        />
+      </div>
+      <Button
+        variant="outline"
+        size="sm"
+        title="Favoriten des aktiven Modus auf Standard zurücksetzen"
+        onclick={() => uiPreferences.resetFavorites()}
+      >
         Standard wiederherstellen
       </Button>
     </div>
@@ -209,7 +220,13 @@
             class="w-[106px] justify-start"
             aria-pressed={pinned}
             disabled={!pinned && uiPreferences.favorites.length >= MAX_FAVORITES}
-            title={!pinned && uiPreferences.favorites.length >= MAX_FAVORITES ? `Maximal ${MAX_FAVORITES} Favoriten` : undefined}
+            title={
+              !pinned && uiPreferences.favorites.length >= MAX_FAVORITES
+                ? `Maximal ${MAX_FAVORITES} Favoriten`
+                : pinned
+                  ? "Diesen Eintrag aus den Favoriten entfernen"
+                  : "Diesen Eintrag oben in der Seitenleiste anheften"
+            }
             onclick={() => uiPreferences.toggleFavorite(item.href)}
           >
             <Check class={cn("size-4", !pinned && "opacity-25")} />
@@ -221,6 +238,7 @@
               size="icon"
               class="size-7"
               aria-label="{item.label} nach oben verschieben"
+              title="Nach oben verschieben"
               disabled={!pinned || index <= 0}
               onclick={() => uiPreferences.moveFavorite(item.href, "up")}
             >
@@ -231,6 +249,7 @@
               size="icon"
               class="size-7"
               aria-label="{item.label} nach unten verschieben"
+              title="Nach unten verschieben"
               disabled={!pinned || index < 0 || index >= uiPreferences.favorites.length - 1}
               onclick={() => uiPreferences.moveFavorite(item.href, "down")}
             >
