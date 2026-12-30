@@ -1,7 +1,9 @@
 <script lang="ts">
   import { link } from "svelte-spa-router";
-  import { PageHeader, Card } from "$lib/ui";
+  import { PageHeader } from "$lib/ui";
   import { HELP_QUESTIONS } from "$lib/help-content";
+  import InvoiceFlow from "$lib/components/help/InvoiceFlow.svelte";
+  import DashboardMap from "$lib/components/help/DashboardMap.svelte";
 </script>
 
 <PageHeader
@@ -14,23 +16,10 @@
 />
 
 <div class="max-w-[52rem]">
-  <Card class="mb-6 gap-0 p-5">
-    <h2 class="text-base font-bold">So geht es los</h2>
-    <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-      <li>
-        <strong class="text-foreground">Rechnung schreiben:</strong> Auf der Übersicht „Neue Rechnung“ wählen,
-        Kunde und Positionen eintragen, als Entwurf speichern.
-      </li>
-      <li>
-        <strong class="text-foreground">Prüfen und fertigstellen:</strong> Rechnung öffnen, Angaben kontrollieren,
-        ausstellen und als PDF speichern oder per E-Mail senden.
-      </li>
-      <li>
-        <strong class="text-foreground">Zahlung im Blick behalten:</strong> Offene Rechnungen erscheinen auf der
-        Übersicht und unter „Rechnungen ansehen“.
-      </li>
-    </ol>
-  </Card>
+  <div class="mb-6 space-y-4">
+    <InvoiceFlow />
+    <DashboardMap />
+  </div>
 
   <h2 class="mb-2.5 text-base font-bold">Häufige Fragen</h2>
   <div class="space-y-2.5">
