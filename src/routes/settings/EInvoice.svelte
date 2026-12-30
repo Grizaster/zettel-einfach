@@ -2,6 +2,7 @@
   import SettingsFormPage from "./SettingsFormPage.svelte";
   import type { Settings } from "$lib/db/schema";
   import { Select, FormSection, FieldGrid, Field } from "$lib/ui";
+  import PdfThemePicker from "./PdfThemePicker.svelte";
 
   type Choice<T> = { value: T; label: string }[];
 
@@ -9,11 +10,6 @@
     { value: "en16931", label: "EN 16931 / Comfort (Standard)" },
     { value: "basic", label: "BASIC (Factur-X 1.0)" },
     { value: "extended", label: "EXTENDED (Factur-X 1.0)" },
-  ];
-  const themeItems: Choice<Settings["pdfTheme"]> = [
-    { value: "classic", label: "Klassisch" },
-    { value: "modern", label: "Modern" },
-    { value: "minimal", label: "Minimal" },
   ];
   const rendererItems: Choice<Settings["pdfRenderer"]> = [
     { value: "weasyprint", label: "WeasyPrint (Standard)" },
@@ -39,8 +35,12 @@
         >
           <Select bind:value={s.zugferdProfile} items={profileItems} />
         </Field>
-        <Field label="PDF-Design" hint="Rein visuell: Das eingebettete ZUGFeRD-XML bleibt unverändert.">
-          <Select bind:value={s.pdfTheme} items={themeItems} />
+        <Field
+          label="PDF-Design"
+          wide
+          hint="Rein visuell: Das eingebettete ZUGFeRD-XML bleibt unverändert. Zum Wechseln einfach eine Vorschau anklicken."
+        >
+          <PdfThemePicker bind:value={s.pdfTheme} />
         </Field>
         <Field
           label="Sprache der PDF"

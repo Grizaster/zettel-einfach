@@ -32,6 +32,10 @@ export function createDocumentFormData({ customerId, onLoaded, onError }: Option
       .catch((e) => onError(errorMessage(e)));
   });
 
+  async function reloadCustomers() {
+    customers = await listCustomers();
+  }
+
   return {
     get settings() {
       return settings;
@@ -40,9 +44,15 @@ export function createDocumentFormData({ customerId, onLoaded, onError }: Option
     get loaded() {
       return loaded;
     },
+    get customers() {
+      return customers;
+    },
     get customerItems() {
       return customerItems;
     },
+    /** Reloads after an inline customer was created, so the picker and panel see it. */
+    reloadCustomers,
+
     get selectedCustomer() {
       return selectedCustomer;
     },

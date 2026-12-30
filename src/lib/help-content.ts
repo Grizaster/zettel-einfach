@@ -30,7 +30,7 @@ export const HELP_QUESTIONS: readonly HelpQuestion[] = [
     id: "customer-new",
     question: "Wie lege ich einen neuen Kunden an?",
     answer:
-      "Über „Neuer Kunde“ Name, Anschrift und falls vorhanden E-Mail und Zahlungsdaten eintragen. Ein Kunde lässt sich auch direkt beim Schreiben einer Rechnung neu anlegen.",
+      "Über „Neuer Kunde“ Name, Anschrift und falls vorhanden E-Mail und Zahlungsdaten eintragen. Ein Kunde lässt sich auch direkt beim Schreiben einer Rechnung neu anlegen: Dort genügen Name und Anschrift, der Rest kann später ergänzt werden. Zettel zeigt dabei bestehende Kunden mit ähnlichem Namen oder gleicher Anschrift an, damit keine Doppelung entsteht.",
     links: [{ label: "Neuen Kunden anlegen", href: "/customers/new" }],
   },
   {

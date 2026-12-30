@@ -412,8 +412,16 @@
             <AddressWindow
               senderLine={settings ? senderLine(settings) : ""}
               customerItems={reference.customerItems}
+              customers={reference.customers}
               bind:customerIdStr
               customer={reference.selectedCustomer}
+              onCustomerCreated={async () => {
+                try {
+                  await reference.reloadCustomers();
+                } catch (e) {
+                  setupError = errorMessage(e);
+                }
+              }}
               disabled={isCreditNote}
               error={errors.customer}
               lockedNote={isCreditNote ? "Der Kunde ist an die Originalrechnung gebunden." : undefined}
