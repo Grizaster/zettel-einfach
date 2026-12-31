@@ -267,6 +267,14 @@ jobs:
       - name: Install frontend deps
         run: pnpm install --frozen-lockfile
 
+      # The facturx XSD filenames make the resource path longer than Windows 260-character limit
+      # when the checkout lives under D:\a\<repo>\<repo>. X:\ keeps makensis and cargo paths short.
+      - name: Map checkout to short drive (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          subst X: "${{ github.workspace }}"
+
       - name: Build Tauri app (Linux — .deb only)
         if: matrix.os == 'ubuntu-22.04'
         env:
@@ -280,12 +288,15 @@ jobs:
       # ships Windows always as NSIS — it is also what the updater installs.
       - name: Build Tauri app (Windows — NSIS only)
         if: matrix.os == 'windows-latest'
+        shell: pwsh
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ github.event_name != 'pull_request' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
           # Compiled in for filing through ERiC (src-tauri/src/eric); a build without it hides the feature.
           ERIC_HERSTELLER_ID: ${{ secrets.ERIC_HERSTELLER_ID }}
-        run: pnpm tauri build ${{ env.SIGNING_FLAGS }} --config src-tauri/tauri.bundle.conf.json --target ${{ matrix.rust-target }} --bundles nsis
+        run: |
+          Set-Location 'X:\'
+          pnpm tauri build ${{ env.SIGNING_FLAGS }} --config src-tauri/tauri.bundle.conf.json --target ${{ matrix.rust-target }} --bundles nsis
 
       - name: Build Tauri app
         if: matrix.os != 'ubuntu-22.04' && matrix.os != 'windows-latest'
