@@ -17,6 +17,17 @@ on:
       - '.github/PULL_REQUEST_TEMPLATE.md'
       - 'LICENSE'
   workflow_dispatch:
+    inputs:
+      publish_feed:
+        description: 'Nach erfolgreichem Build den gemeinsamen Windows/macOS/Linux-Feed im Nextcloud-Share aktualisieren (braucht Secret NC_TOKEN)'
+        type: boolean
+        required: false
+        default: false
+      notes:
+        description: 'Notiz für latest.json'
+        type: string
+        required: false
+        default: 'Neue Version der Zettel-Einfach App.'
 
 permissions:
   contents: read
@@ -447,6 +458,46 @@ jobs:
   server:
     needs: prepare
     uses: ./.github/workflows/server.yml
+
+  publish-feed:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish_feed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+
+      - name: Publish combined update feed
+        env:
+          NC_TOKEN: ${{ secrets.NC_TOKEN }}
+          NOTES: ${{ github.event.inputs.notes }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NC_TOKEN:-}" ]; then
+            echo "::error::Secret NC_TOKEN fehlt (Nextcloud-App-Token mit Schreibrecht auf Zettel-Updates)."
+            exit 1
+          fi
+          printf '%s' "$NC_TOKEN" > "$RUNNER_TEMP/nc.token"
+          chmod 600 "$RUNNER_TEMP/nc.token"
+          VERSION="$(node -p "require('./package.json').version")"
+          DEB="$(find dist/zettel-linux-x86_64 -name '*.deb' ! -name '*.sig' | head -n1)"
+          DEB_SIG="${DEB}.sig"
+          WIN="$(find dist/zettel-windows-x86_64 -name '*-setup.exe' ! -name '*.sig' | head -n1)"
+          WIN_SIG="${WIN}.sig"
+          MAC="$(find dist/zettel-macos-arm64 -name '*.app.tar.gz' ! -name '*.sig' | head -n1)"
+          MAC_SIG="${MAC}.sig"
+          for file in "$DEB" "$DEB_SIG" "$WIN" "$WIN_SIG" "$MAC" "$MAC_SIG"; do
+            test -f "$file" || { echo "::error::Update-Paket fehlt: $file"; exit 1; }
+          done
+          NC_TOKEN_FILE="$RUNNER_TEMP/nc.token" node scripts/publish-update.mjs \
+            --version "$VERSION" --notes "$NOTES" \
+            --deb "$DEB" --deb-sig "$DEB_SIG" \
+            --windows "$WIN" --windows-sig "$WIN_SIG" \
+            --macos "$MAC" --macos-sig "$MAC_SIG"
 
   release:
     needs: [prepare, build, server, android]
