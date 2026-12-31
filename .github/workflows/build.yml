@@ -117,11 +117,12 @@ jobs:
             rust-target: aarch64-apple-darwin
             artifact-name: zettel-macos-arm64
             eric-platform: macos-universal
-          # macOS Intel (macos-13) bewusst deaktiviert: GitHub-Actions-Free-Tier
-          # liefert Intel-Runner derzeit nur mit 1h+ Queue-Zeit. Apple-Silicon
-          # deckt 2025+ den Großteil der Zielgruppe. Wieder reinholen via
-          # workflow_dispatch oder neue Matrix-Zeile, sobald das Capacity-Thema
-          # entspannt ist (oder ein User explizit Intel braucht).
+          # macOS Intel is kept for users on older Macs; the macos-15-intel runner can
+          # queue for a while, but the matrix runs independently of the ARM build.
+          - os: macos-15-intel
+            rust-target: x86_64-apple-darwin
+            artifact-name: zettel-macos-x86_64
+            eric-platform: macos-universal
           - os: ubuntu-22.04
             rust-target: x86_64-unknown-linux-gnu
             artifact-name: zettel-linux-x86_64
@@ -501,14 +502,19 @@ jobs:
           WIN_SIG="${WIN}.sig"
           MAC="$(find dist/zettel-macos-arm64 -name '*.app.tar.gz' ! -name '*.sig' | head -n1)"
           MAC_SIG="${MAC}.sig"
+          MAC_X64="$(find dist/zettel-macos-x86_64 -name '*.app.tar.gz' ! -name '*.sig' | head -n1 || true)"
           for file in "$DEB" "$DEB_SIG" "$WIN" "$WIN_SIG" "$MAC" "$MAC_SIG"; do
             test -f "$file" || { echo "::error::Update-Paket fehlt: $file"; exit 1; }
           done
+          EXTRA=()
+          if [ -n "$MAC_X64" ] && [ -f "${MAC_X64}.sig" ]; then
+            EXTRA=(--macos-x64 "$MAC_X64" --macos-x64-sig "${MAC_X64}.sig")
+          fi
           NC_TOKEN_FILE="$RUNNER_TEMP/nc.token" node scripts/publish-update.mjs \
             --version "$VERSION" --notes "$NOTES" \
             --deb "$DEB" --deb-sig "$DEB_SIG" \
             --windows "$WIN" --windows-sig "$WIN_SIG" \
-            --macos "$MAC" --macos-sig "$MAC_SIG"
+            --macos "$MAC" --macos-sig "$MAC_SIG" "${EXTRA[@]}"
 
   release:
     needs: [prepare, build, server, android]

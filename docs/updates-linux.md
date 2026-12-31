@@ -80,7 +80,9 @@ node scripts/publish-update.mjs --version 0.32.1 --notes "Kurz und Knapp" \
   --windows src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Zettel_0.32.1_x64-setup.exe \
   --windows-sig src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Zettel_0.32.1_x64-setup.exe.sig \
   --macos src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Zettel_0.32.1_aarch64.app.tar.gz \
-  --macos-sig src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Zettel_0.32.1_aarch64.app.tar.gz.sig
+  --macos-sig src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Zettel_0.32.1_aarch64.app.tar.gz.sig \
+  --macos-x64 src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Zettel_0.32.1_x86_64.app.tar.gz \
+  --macos-x64-sig src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Zettel_0.32.1_x86_64.app.tar.gz.sig
 ```
 
 **Automatisch über GitHub Actions:** Actions → „Build“ → „Run workflow“ auf dem gewünschten Branch
