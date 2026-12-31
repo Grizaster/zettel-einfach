@@ -623,13 +623,22 @@ jobs:
           docker load --input "$client_tar"
           echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           owner="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          push_retry() {
+            local attempt
+            for attempt in 1 2 3; do
+              if "$@"; then return 0; fi
+              echo "::warning::GHCR-Push fehlgeschlagen (Versuch $attempt), neuer Versuch..."
+              sleep 5
+            done
+            return 1
+          }
           push_image() {
             local source="$1" name="$2"
             local target="ghcr.io/${owner}/${name}"
             docker tag "$source" "${target}:${VERSION}"
             docker tag "$source" "${target}:latest"
-            docker push "${target}:${VERSION}"
-            docker push "${target}:latest"
+            push_retry docker push "${target}:${VERSION}"
+            push_retry docker push "${target}:latest"
           }
           push_image "zettel-server:${VERSION}" zettel-einfach-server
           push_image "zettel-client:${VERSION}" zettel-einfach-client

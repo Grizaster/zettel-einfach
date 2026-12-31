@@ -97,7 +97,8 @@ docker compose up -d
 ```
 
 Die Compose-Datei liegt unter [docker/compose.yml](./docker/compose.yml), alle Details und
-Grenzen in [docs/docker.md](./docs/docker.md). **Kein Alpine:** Der Stack besteht aus
+Grenzen in [docs/docker.md](./docs/docker.md). Die Images `0.32.1` und `latest` sind bereits in
+GHCR veröffentlicht und anonym pullbar. **Kein Alpine:** Der Stack besteht aus
 glibc-Binaries (Node-Server, Rust-Host, PyInstaller/WeasyPrint-Sidecar, Temurin-JRE) und der Client
 braucht WebKitGTK 4.1; ein musl-Neubau lohnt sich hier nicht. Der Client-Container ist eine
 Browser-Fernsicht auf die Linux-App, kein vollwertiger Web-Client.

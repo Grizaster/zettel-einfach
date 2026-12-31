@@ -6,6 +6,12 @@ Stand 2026-12-31. Die Container-Images werden im Fork-CI gebaut und nur auf Anfo
 - `ghcr.io/grizaster/zettel-einfach-server:<version>` (und `:latest`)
 - `ghcr.io/grizaster/zettel-einfach-client:<version>` (und `:latest`)
 
+Die Pakete sind öffentlich und ohne Login pullbar (Stand 2026-12-31: `0.32.1` und `latest`).
+Neu bauen/pushen: Actions → „Build“ → „Run workflow“ mit `push_images=true`; der Client-Image-Job
+baut aus dem Linux-`.deb`-Artefakt und prüft noVNC + laufenden Zettel-Prozess, `docker-push` lädt
+beide Image-Archive und pusht sie mit Retry nach GHCR. Lokal:
+`docker compose up -d` mit [docker/compose.yml](../docker/compose.yml).
+
 **Basis:** Der Server nutzt das bestehende `server/Dockerfile` auf `debian:bookworm-slim`, der Client
 `ubuntu:22.04`. Bewusst **kein Alpine**: Server, `zettel-host`, der PyInstaller/WeasyPrint-Sidecar
 und das Temurin-JRE sind glibc-Binaries; der Client braucht WebKitGTK 4.1 aus Ubuntu 22.04. Ein
