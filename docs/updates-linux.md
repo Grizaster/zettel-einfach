@@ -83,6 +83,11 @@ node scripts/publish-update.mjs --version 0.32.1 --notes "Kurz und Knapp" \
   --macos-sig src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Zettel_0.32.1_aarch64.app.tar.gz.sig
 ```
 
+**Automatisch über GitHub Actions:** Actions → „Build“ → „Run workflow“ auf dem gewünschten Branch
+und `publish_feed=true` setzen. Der Job `publish-feed` lädt die drei Plattform-Artefakte herunter und
+ruft `scripts/publish-update.mjs` mit dem Secret `NC_TOKEN` auf. Ohne `publish_feed=true` bleiben die
+Builds reine Artifacts; der Tag-Release-Weg ist davon unberührt.
+
 **Ohne Upload prüfen:** `--no-upload` gibt nur das Manifest aus. **Paket prüfen:**
 
 ```bash
