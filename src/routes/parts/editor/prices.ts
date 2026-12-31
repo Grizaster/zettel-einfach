@@ -8,7 +8,11 @@ import type { LineItemForm } from "../../invoice/line-items";
  */
 export function updatePriceText(row: { priceText: string; unitPrice: number }, text: string): void {
   row.priceText = text;
-  row.unitPrice = eurStringToCents(text);
+  // While typing "12," or "12." the fraction is still empty; treat it as 00 so the row total
+  // doesn't flash to zero between the decimal separator and the cents.
+  const trimmed = text.trim();
+  const complete = /[.,]$/.test(trimmed) ? `${trimmed}00` : trimmed;
+  row.unitPrice = eurStringToCents(complete);
 }
 
 /**

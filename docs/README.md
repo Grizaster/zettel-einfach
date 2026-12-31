@@ -24,6 +24,7 @@ Jeder Inhalt hat genau ein Zuhause. Anderswo steht ein Link, nie eine Kopie.
 | [`reference-years.md`](./reference-years.md) | Referenz | Zwei von Hand gerechnete Testmandanten für 2025, Maßstab für das 1.0-Kriterium; maschinenlesbar in `src/lib/reference-years/`. |
 | [`elster-eric.md`](./elster-eric.md) | Referenz | Direktversand an ELSTER über ERiC: Aufbau, Testmerker, Hersteller-ID, Bündelung, Tests. |
 | [`auto-update-setup.md`](./auto-update-setup.md) | Ablauf | Signaturschlüssel des Updaters, Release Candidates, Prüfen und Veröffentlichen des Drafts, Kanäle. |
+| [`updates-linux.md`](./updates-linux.md) | Ablauf | Fork-eigener Update-Feed, Linux-Paket-Update online/offline, Root-Helfer, Schlüssel und Veröffentlichung. |
 | [`mobile-release.md`](./mobile-release.md) | Ablauf | Schlüssel, Store-Konten und Release-Schritte der Handy-App. |
 | [`verfahrensdokumentation.md`](./verfahrensdokumentation.md) | Vorlage | Vorlage der Verfahrensdokumentation nach GoBD; die Website bindet sie ein, die App erzeugt sie vorausgefüllt. |
 | [`datev-export.md`](./datev-export.md) | Stub | Verweis auf [DATEV-Export](https://jonax1337.github.io/Zettel/export/datev/) (`website/src/content/docs/export/datev.md`). |

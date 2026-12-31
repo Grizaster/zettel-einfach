@@ -11,14 +11,30 @@ use serde::{Deserialize, Serialize};
 use tauri::{Manager, ResourceId, Url, Webview};
 use tauri_plugin_updater::UpdaterExt;
 
-/// Rolling feed CI rewrites on every published release (stable or pre-release)
-/// whose version is newer than the feed's (`.github/workflows/update-feed.yml`).
-const BETA_FEED_URL: &str =
-    "https://github.com/jonax1337/zettel/releases/download/beta-feed/latest.json";
+/// Public key of the fork's update signing key (the matching private key is only on the build
+/// machine and in the repository's `TAURI_SIGNING_PRIVATE_KEY` secret). Keep in sync with
+/// `plugins.updater.pubkey` in `tauri.conf.json`.
+pub const UPDATE_PUBKEY: &str =
+    "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZDRTZDMkUzOTk4NkRFNzQKUldSMDNvYVo0OExtYkRhbVRlTHJpekdsZ2ViRDNndm4zV1NSQmRoZ0UrcTgyRUxkY3BtampUbWYK";
 
-/// The `latest.json` that `build.yml` attaches to every release; `{}` is the version of its tag.
-const RELEASE_FEED_URL: &str =
-    "https://github.com/jonax1337/zettel/releases/download/v{}/latest.json";
+/// Own update feed (Nextcloud public share of the fork). The public share token is not secret;
+/// the update artifacts are signed with the fork key.
+pub const FEED_BASE_URL: &str =
+    "https://ncp.benibensn.de/public.php/dav/files/xCQCyRrGP52zinG";
+
+/// Rolling feed CI/workflow maintains for beta releases.
+const BETA_FEED_URL_SUFFIX: &str = "/beta/latest.json";
+
+/// The `latest.json` attached to each release; `{}` is the version of its tag.
+const RELEASE_FEED_URL_SUFFIX: &str = "/v{}/latest.json";
+
+fn beta_feed_url() -> String {
+    format!("{FEED_BASE_URL}{BETA_FEED_URL_SUFFIX}")
+}
+
+fn release_feed_url(version: &str) -> String {
+    format!("{FEED_BASE_URL}{}", RELEASE_FEED_URL_SUFFIX.replace("{}", version))
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -46,7 +62,7 @@ fn pinned_feed(version: &str) -> Result<(Version, Url), String> {
         .ok()
         .filter(|parsed| parsed.build.is_empty())
         .ok_or_else(|| format!("\"{version}\" ist keine Zettel-Version."))?;
-    let feed = Url::parse(&RELEASE_FEED_URL.replace("{}", &pinned.to_string()))
+    let feed = Url::parse(&release_feed_url(&pinned.to_string()))
         .map_err(|e| e.to_string())?;
     Ok((pinned, feed))
 }
@@ -75,7 +91,7 @@ pub async fn check_for_update(
     } else {
         match channel {
             UpdateChannel::Beta => {
-                let feed = Url::parse(BETA_FEED_URL).map_err(|e| e.to_string())?;
+                let feed = Url::parse(&beta_feed_url()).map_err(|e| e.to_string())?;
                 builder = builder.endpoints(vec![feed]).map_err(|e| e.to_string())?;
             }
             // Guard against an RC draft published without the pre-release flag:
@@ -115,8 +131,14 @@ mod tests {
         assert_eq!(pinned, v("0.32.0-rc.1"));
         assert_eq!(
             feed.as_str(),
-            "https://github.com/jonax1337/zettel/releases/download/v0.32.0-rc.1/latest.json"
+            "https://ncp.benibensn.de/public.php/dav/files/xCQCyRrGP52zinG/v0.32.0-rc.1/latest.json"
         );
+    }
+
+    #[test]
+    fn the_config_pubkey_is_the_fork_key() {
+        let config: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(config["plugins"]["updater"]["pubkey"], UPDATE_PUBKEY);
     }
 
     #[test]

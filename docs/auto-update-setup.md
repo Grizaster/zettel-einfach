@@ -1,5 +1,9 @@
 # Auto-Update Setup
 
+> **Zettel-Einfach/Linux:** Dieser Fork nutzt einen eigenen Schlüssel und Feed sowie einen eigenen
+> Linux-Installer; siehe [`updates-linux.md`](./updates-linux.md). Die Schritte unten beschreiben
+> weiterhin den generischen Upstream-/Windows-/macOS-Weg (`jonax1337/zettel`).
+
 One-time maintainer steps to enable Tauri's auto-updater for Zettel. The feature is fully wired in code; only the signing key plumbing must be done by hand (Anthropic-shaped private keys never end up in this repo).
 
 ## TL;DR

@@ -6397,11 +6397,14 @@ dependencies = [
 
 [[package]]
 name = "zettel"
-version = "0.32.0"
+version = "0.32.1"
 dependencies = [
+ "base64 0.22.1",
+ "flate2",
  "keyring",
  "libloading",
  "libsqlite3-sys",
+ "minisign-verify",
  "rand 0.10.4",
  "rcgen",
  "reqwest",
@@ -6412,6 +6415,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "sqlx",
+ "tar",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
@@ -6431,7 +6435,7 @@ dependencies = [
 
 [[package]]
 name = "zettel-client"
-version = "0.32.0"
+version = "0.32.1"
 dependencies = [
  "hex",
  "rcgen",
@@ -6443,7 +6447,7 @@ dependencies = [
 
 [[package]]
 name = "zettel-core"
-version = "0.32.0"
+version = "0.32.1"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -6465,7 +6469,7 @@ dependencies = [
 
 [[package]]
 name = "zettel-host"
-version = "0.32.0"
+version = "0.32.1"
 dependencies = [
  "rcgen",
  "serde",

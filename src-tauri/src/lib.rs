@@ -29,6 +29,7 @@ mod sidecar;
 mod tenants;
 #[cfg(test)]
 mod testutil;
+mod update_install;
 mod updates;
 mod validator;
 mod year_archive;
@@ -87,6 +88,10 @@ pub(crate) fn clear_cache_files(app: &tauri::AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Root helper for Linux updates (`zettel --apply-update ...`) runs before Tauri starts.
+    if let Some(code) = update_install::helper_exit_code() {
+        std::process::exit(code);
+    }
     let context = tauri::generate_context!();
     let identifier = &context.config().identifier;
     // Apply any pending restore BEFORE the SQL plugin opens the DB and the data set of the run is read.
@@ -178,6 +183,9 @@ pub fn run() {
             exchange::fetch_ecb_exchange_rate,
             mail::compose_mail,
             updates::check_for_update,
+            update_install::download_update,
+            update_install::apply_update,
+            update_install::apply_local_update,
             eric::eric_status,
             eric::eric_record_consent,
             eric::eric_open_privacy_notice,

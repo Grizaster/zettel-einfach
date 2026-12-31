@@ -51,6 +51,9 @@ export type DeviceCommands = {
   discard_server_files: [NoArgs, void];
   compose_mail: [{ request: MailMessage }, MailOutcome];
   check_for_update: [{ channel: UpdateChannel; version: string | null }, UpdateMetadata | null];
+  download_update: [{ rid: number }, { path: string; signature: string; version: string }];
+  apply_update: [{ path: string; signature: string }, void];
+  apply_local_update: [{ path: string }, { version: string }];
   eric_status: [NoArgs, EricStatus];
   eric_record_consent: [NoArgs, number];
   eric_open_privacy_notice: [NoArgs, void];
@@ -126,6 +129,9 @@ export const DEVICE_COMMAND_ARGS = {
   discard_server_files: [],
   compose_mail: ["request"],
   check_for_update: ["channel", "version"],
+  download_update: ["rid"],
+  apply_update: ["path", "signature"],
+  apply_local_update: ["path"],
   eric_status: [],
   eric_record_consent: [],
   eric_open_privacy_notice: [],

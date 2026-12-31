@@ -2,6 +2,7 @@ import { errorMessage } from "$lib/utils/error-message";
 import { versionLabel } from "$lib/utils/version-order";
 import { Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { version as appVersion } from "../../../package.json";
 import { device } from "./commands";
 import { runningConnectionMode } from "./connection-mode";
@@ -22,6 +23,11 @@ const CHANNEL_STORAGE_KEY = "zettel.update_channel";
 
 export function isTauri(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+}
+
+/** Linux is installed from the .deb archive (also on Manjaro), so it uses the signed package swap. */
+export function usesLinuxPackageUpdater(): boolean {
+  return typeof navigator !== "undefined" && /Linux/.test(navigator.userAgent);
 }
 
 /** A semver pre-release such as `0.23.0-rc.1`. */
@@ -77,16 +83,39 @@ export async function checkForUpdate(target: UpdateTarget): Promise<UpdateCheck>
   }
   const update = new Update(metadata);
   const installable = target.kind !== "inform";
+  const linux = usesLinuxPackageUpdater();
   return {
     available: true,
     version: update.version,
     notes: update.body ?? undefined,
     install: installable
       ? async () => {
-          await update.downloadAndInstall();
+          if (linux) {
+            const prepared = await device.call("download_update", { rid: (metadata as { rid: number }).rid });
+            await device.call("apply_update", { path: prepared.path, signature: prepared.signature });
+          } else {
+            await update.downloadAndInstall();
+          }
           await relaunch();
         }
       : null,
     notice: target.kind === "inform" ? target.reason : null,
   };
+}
+
+/** Offline update on Linux: selects a signed `.deb` (its `.sig` file sits next to it) and installs it. */
+export async function pickUpdatePackage(): Promise<string | null> {
+  if (!isTauri()) return null;
+  const picked = await openDialog({
+    multiple: false,
+    directory: false,
+    filters: [{ name: "Zettel-Update", extensions: ["deb"] }],
+  });
+  return typeof picked === "string" ? picked : null;
+}
+
+export async function installLocalUpdate(path: string): Promise<{ version: string }> {
+  const result = await device.call("apply_local_update", { path });
+  await relaunch();
+  return result;
 }

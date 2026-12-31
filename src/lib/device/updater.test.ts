@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("./commands", () => ({ device: { call: mocks.call } }));
 vi.mock("./connection-watch.svelte", () => ({ connectionWatch: { known: mocks.known, view: { state: "checking" } } }));
 vi.mock("@tauri-apps/plugin-process", () => ({ relaunch: mocks.relaunch }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: vi.fn() }));
 vi.mock("@tauri-apps/plugin-updater", () => ({
   Update: class {
     version: string;
@@ -63,19 +64,39 @@ describe("checkForUpdate", () => {
 
   beforeEach(() => {
     vi.stubGlobal("window", { __TAURI_INTERNALS__: {} });
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (X11; Linux x86_64)" });
     mocks.call.mockReset();
     mocks.downloadAndInstall.mockReset();
     mocks.relaunch.mockReset();
   });
 
-  it("asks the configured channel's feed on a local app and installs what it finds", async () => {
-    mocks.call.mockResolvedValue(found("9.9.9"));
+  it("asks the configured channel's feed on a local app and installs the verified Linux package", async () => {
+    mocks.call
+      .mockResolvedValueOnce(found("9.9.9"))
+      .mockResolvedValueOnce({ path: "/tmp/Zettel_9.9.9_amd64.deb", signature: "sig", version: "9.9.9" })
+      .mockResolvedValueOnce(undefined);
 
     const result = await checkForUpdate({ kind: "feed" });
 
-    expect(mocks.call).toHaveBeenCalledWith("check_for_update", { channel, version: null });
+    expect(mocks.call).toHaveBeenNthCalledWith(1, "check_for_update", { channel, version: null });
     expect(result).toMatchObject({ available: true, version: "9.9.9", notes: "Notes", notice: null });
     await (result as { install: () => Promise<void> }).install();
+    expect(mocks.downloadAndInstall).not.toHaveBeenCalled();
+    expect(mocks.call).toHaveBeenNthCalledWith(2, "download_update", { rid: 1 });
+    expect(mocks.call).toHaveBeenNthCalledWith(3, "apply_update", {
+      path: "/tmp/Zettel_9.9.9_amd64.deb",
+      signature: "sig",
+    });
+    expect(mocks.relaunch).toHaveBeenCalledOnce();
+  });
+
+  it("uses the plugin installer on Windows and macOS", async () => {
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" });
+    mocks.call.mockResolvedValue(found("9.9.9"));
+
+    const result = await checkForUpdate({ kind: "feed" });
+    await (result as { install: () => Promise<void> }).install();
+
     expect(mocks.downloadAndInstall).toHaveBeenCalledOnce();
     expect(mocks.relaunch).toHaveBeenCalledOnce();
   });
@@ -119,6 +140,7 @@ describe("checkForUpdate", () => {
 
   it("finds nothing outside the desktop app", async () => {
     vi.stubGlobal("window", {});
+    vi.unstubAllGlobals();
 
     expect(await checkForUpdate({ kind: "feed" })).toEqual({ available: false, notice: null });
     expect(mocks.call).not.toHaveBeenCalled();

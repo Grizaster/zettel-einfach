@@ -13,6 +13,17 @@ describe("updatePriceText", () => {
     expect(item.unitPrice).toBe(1250);
     expect(item.priceText).toBe("12,50");
   });
+
+  it("keeps the whole euros while a trailing decimal separator has no cents yet", () => {
+    const item = { priceText: "", unitPrice: 0 };
+    updatePriceText(item, "12,");
+    expect(item.unitPrice).toBe(1200);
+    expect(item.priceText).toBe("12,");
+    updatePriceText(item, "12.");
+    expect(item.unitPrice).toBe(1200);
+    updatePriceText(item, "0,");
+    expect(item.unitPrice).toBe(0);
+  });
 });
 
 describe("commitPendingPrices", () => {
