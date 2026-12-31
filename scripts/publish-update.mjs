@@ -70,11 +70,18 @@ for (const [key, entry] of Object.entries(inputs)) {
   if (!existsSync(entry.file)) fail(`Datei fehlt: ${entry.file}`);
   if (!existsSync(entry.sig)) fail(`Signatur fehlt: ${entry.sig}`);
   const signature = readSignature(entry.sig, entry.label);
+  let fileName = basename(entry.file);
+  // Tauri names the macOS updater archive without its version. Keep permanent feed URLs versioned so
+  // a later release cannot overwrite an older archive that clients may still be fetching.
+  if (!fileName.includes(version)) {
+    if (key === "macosArm") fileName = `Zettel_${version}_aarch64.app.tar.gz`;
+    if (key === "macosX64") fileName = `Zettel_${version}_x86_64.app.tar.gz`;
+  }
   artifacts[key] = {
     file: entry.file,
     signature,
-    fileName: basename(entry.file),
-    url: `${PUBLIC_BASE}/${basename(entry.file)}`,
+    fileName,
+    url: `${PUBLIC_BASE}/${fileName}`,
   };
 }
 

@@ -25,12 +25,12 @@ Zettel-Einfach ist eine **Tauri-2-Anwendung** (Svelte 5, Rust, Python-Sidecar f�
 | Plattform | Stand in diesem Fork |
 |---|---|
 | **Linux** | Gebauter und getesteter Stand (`.deb`-Paket, auch für Manjaro/Arch per Entpacken). Online-Update über den eigenen Feed und Offline-Update aus einer signierten `.deb` sind eingerichtet. Siehe [docs/updates-linux.md](./docs/updates-linux.md). |
-| **Windows** | Die App und der Online-Updater sind über Tauri grundsätzlich lauffähig (NSIS/MSI). In diesem Fork gibt es **noch keine veröffentlichten, signierten Windows-Builds und keinen Offline-Datei-Update-Weg**. Für echte Freigabe fehlen Builds, Feed-Einträge und Signaturprüfung im Windows-Installer. |
-| **macOS** | Die App ist über Tauri grundsätzlich für macOS baubar. In diesem Fork gibt es **noch keine veröffentlichten, signierten macOS-Builds und keinen Offline-Datei-Update-Weg**. Für echte Freigabe fehlen Builds, Feed-Einträge und die macOS-Update-Prüfung. |
+| **Windows** | **CI-Testbuild 0.32.1 vorhanden** (NSIS-`.exe` + `.exe.sig` im selben Update-Share). Online-Update über den Fork-Feed und Offline-Update aus Datei sind implementiert. **Offen:** noch kein Test auf Windows-Hardware, keine OS-Codesignatur (SmartScreen-Warnung), CI-Build ohne ERiC (ELSTER ausgeblendet). |
+| **macOS** | **CI-Testbuild 0.32.1 für Apple Silicon vorhanden** (`.app.tar.gz` + `.app.tar.gz.sig` im selben Share). Online- und Offline-Update sind implementiert. **Offen:** noch kein Test auf Mac-Hardware, keine OS-Signierung/Notarisierung (Gatekeeper), kein Intel-Build (`darwin-x86_64`), CI-Build ohne ERiC. |
 
-Kurz: **Der aktuell gepflegte und geprüfte Update-Weg ist Linux.** Windows und macOS sind als Zielplattformen wichtig, aber noch nicht end-to-end eingerichtet; die Angaben oben sollen das nicht schönreden. Die allgemeine Tauri-Anwendung selbst ist plattformübergreifend gebaut, die Linux-Paketlogik in `src-tauri/src/update_install.rs` ist dagegen Linux-spezifisch.
+Kurz: **Der aktuell auf echter Hardware gepflegte und geprüfte Update-Weg ist Linux.** Für Windows (NSIS) und macOS (Apple Silicon) liegen seit 0.32.1 CI-Testbuilds im gemeinsamen Feed; Installer und Updater sind implementiert, aber noch nicht auf Windows-/macOS-Hardware getestet. Die Angaben oben sollen das nicht schönreden.
 
-## Installation und Update (Linux)
+## Installation und Update
 
 Die aktuelle Version und die Signaturdatei liegen im öffentlichen Update-Share:
 
@@ -39,7 +39,8 @@ Die aktuelle Version und die Signaturdatei liegen im öffentlichen Update-Share:
 Die genaue Einmal-Installation und der Update-Ablauf stehen in [docs/updates-linux.md](./docs/updates-linux.md). Ab Version 0.32.1:
 
 - **Online:** Einstellungen → Updates → „Nach Updates suchen“; das signierte Paket wird geprüft und nach Bestätigung eingespielt.
-- **Offline:** `.deb` und die gleichnamige `.deb.sig` herunterladen, in Einstellungen → Updates → „Update aus Datei installieren“ auswählen.
+- **Offline (Linux):** `.deb` und die gleichnamige `.deb.sig` herunterladen, in Einstellungen → Updates → „Update aus Datei installieren“ auswählen.
+- **Windows/macOS (Teststand 0.32.1):** Im selben Share liegen `Zettel_0.32.1_x64-setup.exe` + `.sig` (Windows, NSIS) und `Zettel_0.32.1_aarch64.app.tar.gz` + `.sig` (macOS Apple Silicon). Online- und Offline-Weg sind implementiert; die Pakete sind unsigniert für Windows/macOS und noch nicht auf echter Hardware getestet.
 - **Einmalig:** Versionen bis 0.32.0 kennen den neuen Update-Weg noch nicht und müssen einmal von Hand auf 0.32.1 oder neuer gebracht werden.
 
 ## Herkunft, Lizenz und Abgrenzung
