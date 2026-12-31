@@ -33,26 +33,21 @@ eigenen Signaturschlüssel und einen eigenen Feed.
 - **Bootstrap:** Installationen bis 0.32.0 haben diesen Code noch nicht. Einmal die neue Version von
   Hand installieren (gleicher Einzeiler wie bisher); ab 0.32.1 funktionieren Online- und Offline-Update.
 
-## Windows und macOS
+## Windows (macOS: nur Selbstbau)
 
-- **Online:** Dieselbe Feed-URL und derselbe Schlüssel. Tauri wählt `windows-x86_64` (NSIS-`.exe`),
-  `darwin-aarch64` (Apple Silicon) bzw. `darwin-x86_64` (Intel); die Pakete werden mit
-  `downloadAndInstall` geladen, signiert geprüft und installiert.
-- **Offline:** Windows-`.exe` (oder `.msi`) + gleichnamige `.exe.sig` bzw. macOS-`.app.tar.gz` +
-  `.app.tar.gz.sig` im selben Ordner ablegen und in Einstellungen → Updates → „Update aus Datei
-  installieren“ wählen. Die App prüft Signatur und Version und übergibt die Bytes dem nativen
-  Tauri-Installer (`restore_update`/`install`).
-- **Bauen:** Der Workflow `Build` (`.github/workflows/build.yml`) baut alle drei Plattformen per
+- **Online:** Dieselbe Feed-URL und derselbe Schlüssel. Tauri wählt `windows-x86_64` (NSIS-`.exe`);
+  das Paket wird mit `downloadAndInstall` geladen, signiert geprüft und installiert.
+- **Offline:** Windows-`.exe` (oder `.msi`) + gleichnamige `.exe.sig` im selben Ordner ablegen und in
+  Einstellungen → Updates → „Update aus Datei installieren“ wählen. Die App prüft Signatur und
+  Version und übergibt die Bytes dem nativen Tauri-Installer (`restore_update`/`install`).
+- **Bauen:** Der Workflow `Build` (`.github/workflows/build.yml`) baut Linux und Windows per
   `workflow_dispatch`. Windows wird nur als NSIS gebaut: MSI/WiX scheitert an zu langen Sidecar-
-  Pfaden, NSIS ist ohnehin der Installer des Updaters.
-- **Noch offen:** Ohne Windows-/macOS-Developer-Zertifikate gibt es SmartScreen-/Gatekeeper-Warnungen.
-  Für die optionale OS-Signierung sind diese GitHub-Secrets vorgesehen (fehlen sie, bleibt der Build
-  unsigniert):
-  - Windows: `WINDOWS_CERTIFICATE` (Base64-`.pfx`), `WINDOWS_CERTIFICATE_PASSWORD`
-  - macOS: `APPLE_CERTIFICATE` (Base64-`.p12`), `APPLE_CERTIFICATE_PASSWORD`, optional
-    `APPLE_SIGNING_IDENTITY`; für Notarisierung zusätzlich `APPLE_ID`, `APPLE_PASSWORD`
-    (App-spezifisches Passwort), `APPLE_TEAM_ID`
-  Der Workflow importiert die Zertifikate automatisch, sobald die Secrets gesetzt sind.
+  Pfaden, NSIS ist ohnehin der Installer des Updaters. **macOS ist nicht mehr im CI**; die
+  Selbstbau-Anleitung steht in der [README](../README.md#macos-selbst-bauen).
+- **Noch offen:** Ohne Windows-Zertifikat gibt es SmartScreen-Warnungen. Für die optionale
+  OS-Signierung sind diese GitHub-Secrets vorgesehen (fehlen sie, bleibt der Build unsigniert):
+  `WINDOWS_CERTIFICATE` (Base64-`.pfx`) und `WINDOWS_CERTIFICATE_PASSWORD`. Der Workflow importiert
+  das Zertifikat automatisch, sobald die Secrets gesetzt sind.
   Außerdem fehlen in diesem Fork die ERiC-Secrets (`ERIC_DEPLOY_KEY` + `ERIC_HERSTELLER_ID` mit
   eigenem Vertrag/Zugang zum ERiC-Entwicklerbereich); CI-Builds ohne sie blenden ELSTER aus.
 
@@ -80,22 +75,19 @@ pnpm exec tauri bundle --config src-tauri/tauri.bundle.conf.json --bundles deb
 # -> bundle/deb/Zettel_<v>_amd64.deb + .deb.sig
 
 # 6. Feed veröffentlichen (Nextcloud-App-Token in ~/.config/nc-belege.token)
-#    Ohne eine Plattform ist --allow-partial nötig; vollständige Feeds haben Linux, Windows und macOS.
+#    Linux und Windows sind Pflicht; ein selbst gebautes macOS-Paket kann optional mit
+#    --macos/--macos-sig ergänzt werden.
 node scripts/publish-update.mjs --version 0.32.1 --notes "Kurz und Knapp" \
   --deb src-tauri/target/release/bundle/deb/Zettel_0.32.1_amd64.deb \
   --deb-sig src-tauri/target/release/bundle/deb/Zettel_0.32.1_amd64.deb.sig \
   --windows src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Zettel_0.32.1_x64-setup.exe \
-  --windows-sig src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Zettel_0.32.1_x64-setup.exe.sig \
-  --macos src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Zettel_0.32.1_aarch64.app.tar.gz \
-  --macos-sig src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Zettel_0.32.1_aarch64.app.tar.gz.sig \
-  --macos-x64 src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Zettel_0.32.1_x86_64.app.tar.gz \
-  --macos-x64-sig src-tauri/target/x86_64-apple-darwin/release/bundle/macos/Zettel_0.32.1_x86_64.app.tar.gz.sig
+  --windows-sig src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Zettel_0.32.1_x64-setup.exe.sig
 ```
 
 **Automatisch über GitHub Actions:** Actions → „Build“ → „Run workflow“ auf dem gewünschten Branch
-und `publish_feed=true` setzen. Der Job `publish-feed` lädt die drei Plattform-Artefakte herunter und
-ruft `scripts/publish-update.mjs` mit dem Secret `NC_TOKEN` auf. Ohne `publish_feed=true` bleiben die
-Builds reine Artifacts; der Tag-Release-Weg ist davon unberührt.
+und `publish_feed=true` setzen. Der Job `publish-feed` lädt die Linux- und Windows-Artefakte herunter
+und ruft `scripts/publish-update.mjs` mit dem Secret `NC_TOKEN` auf. Ohne `publish_feed=true` bleiben
+die Builds reine Artifacts; der Tag-Release-Weg ist davon unberührt.
 
 **Ohne Upload prüfen:** `--no-upload` gibt nur das Manifest aus. **Paket prüfen:**
 
@@ -118,8 +110,7 @@ Das Kommando muss `Update vX ist gültig und neuer als vY.` ausgeben; die Signat
     "linux-x86_64-deb": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_amd64.deb"},
     "linux-x86_64": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_amd64.deb"},
     "windows-x86_64": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_x64-setup.exe"},
-    "windows-x86_64-nsis": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_x64-setup.exe"},
-    "darwin-aarch64": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_aarch64.app.tar.gz"}
+    "windows-x86_64-nsis": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_x64-setup.exe"}
   }
 }
 ```
@@ -133,9 +124,10 @@ erzwingt die Bindung.
 - Der Linux-Updater tauscht nur die Systemdateien; er braucht weiterhin die System-WebKitGTK/GTK-
   Bibliotheken (siehe `ldd` / `deb`-Depends). Wirklich selbsttragend wäre erst AppImage/Flatpak oder
   das Mitbündeln der Laufzeitbibliotheken.
-- Windows/macOS haben einen eigenen Feed-Eintrag und Offline-Weg, aber noch keine OS-Codesignatur.
-  Der Feed allein macht sie nicht „fertig“: Vor einer öffentlichen Freigabe müssen Builds, zweiter
-  macOS-Build (Intel), Signierung und mindestens ein Installations-/Update-Test auf echter Hardware
-  durchlaufen.
+- Windows hat einen eigenen Feed-Eintrag und Offline-Weg, aber noch keine OS-Codesignatur. Der Feed
+  allein macht es nicht „fertig“: Vor einer öffentlichen Freigabe müssen Signierung und mindestens
+  ein Installations-/Update-Test auf echter Hardware durchlaufen.
+- macOS ist aus dem Fork-CI genommen; es gibt kein Paket und keinen Feed-Eintrag. Selbstbau siehe
+  [README](../README.md#macos-selbst-bauen).
 - `pkexec` ist auf Manjaro/Desktop mit Polkit-Agent vorhanden; in headless/Container-Umgebungen
   scheitert es ohne Agent.

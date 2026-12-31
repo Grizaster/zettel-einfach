@@ -26,9 +26,9 @@ Zettel-Einfach ist eine **Tauri-2-Anwendung** (Svelte 5, Rust, Python-Sidecar f�
 |---|---|
 | **Linux** | Gebauter und getesteter Stand (`.deb`-Paket, auch für Manjaro/Arch per Entpacken). Online-Update über den eigenen Feed und Offline-Update aus einer signierten `.deb` sind eingerichtet. Siehe [docs/updates-linux.md](./docs/updates-linux.md). |
 | **Windows** | **CI-Testbuild 0.32.1 vorhanden** (NSIS-`.exe` + `.exe.sig` im selben Update-Share). Online-Update über den Fork-Feed und Offline-Update aus Datei sind implementiert. **Offen:** noch kein Test auf Windows-Hardware, keine OS-Codesignatur (SmartScreen-Warnung), CI-Build ohne ERiC (ELSTER ausgeblendet). |
-| **macOS** | **CI-Testbuild 0.32.1 für Apple Silicon vorhanden** (`.app.tar.gz` + `.app.tar.gz.sig` im selben Share). Online- und Offline-Update sind implementiert. **Offen:** noch kein Test auf Mac-Hardware, keine OS-Signierung/Notarisierung (Gatekeeper), kein Intel-Build (`darwin-x86_64`), CI-Build ohne ERiC. |
+| **macOS** | **Kein CI-Build und kein Feed-Eintrag in diesem Fork.** macOS-Nutzer bauen die App selbst aus dem Quellcode (Anleitung unten); der Fork liefert dafür keine fertigen Pakete und keinen automatischen Update-Weg. |
 
-Kurz: **Der aktuell auf echter Hardware gepflegte und geprüfte Update-Weg ist Linux.** Für Windows (NSIS) und macOS liegen seit 0.32.1 CI-Testbuilds im gemeinsamen Feed; Installer und Updater sind implementiert, aber noch nicht auf Windows-/macOS-Hardware getestet. Die Angaben oben sollen das nicht schönreden.
+Kurz: **Der aktuell gepflegte und geprüfte Update-Weg ist Linux; Windows wird zusätzlich als NSIS-Testbuild gebaut und im Feed angeboten.** macOS bleibt bewusst außen vor: Die CI-Runner und Homebrew-Bottles für Intel sind 2026 zu unzuverlässig; die Anleitung zum Selbstbauen steht unten. Die Angaben oben sollen das nicht schönreden.
 
 **ELSTER/ERiC:** In den CI-Builds ohne eigene ERiC-Secrets ist nur der Direktversand ausgeblendet; der XML-Export für Mein ELSTER bleibt nutzbar. Für den Direktversand braucht der Fork einen eigenen ERiC-Vertrag, eine eigene Hersteller-ID und ein privates ERiC-Bundle (`docs/elster-eric.md`; Workflow-Variable `ERIC_REPO` für ein eigenes Bundle-Repository).
 
@@ -42,8 +42,46 @@ Die genaue Einmal-Installation und der Update-Ablauf stehen in [docs/updates-lin
 
 - **Online:** Einstellungen → Updates → „Nach Updates suchen“; das signierte Paket wird geprüft und nach Bestätigung eingespielt.
 - **Offline (Linux):** `.deb` und die gleichnamige `.deb.sig` herunterladen, in Einstellungen → Updates → „Update aus Datei installieren“ auswählen.
-- **Windows/macOS (Teststand 0.32.1):** Im selben Share liegen `Zettel_0.32.1_x64-setup.exe` + `.sig` (Windows, NSIS) und `Zettel_0.32.1_aarch64.app.tar.gz` + `.sig` (macOS Apple Silicon). Online- und Offline-Weg sind implementiert; die Pakete sind unsigniert für Windows/macOS und noch nicht auf echter Hardware getestet.
+- **Windows (Teststand 0.32.1):** Im selben Share liegt `Zettel_0.32.1_x64-setup.exe` + `.sig` (NSIS). Online- und Offline-Weg sind implementiert; das Paket ist unsigniert für Windows und noch nicht auf echter Hardware getestet.
+- **macOS:** Kein Paket im Feed – bitte aus dem Quellcode bauen, siehe unten.
 - **Einmalig:** Versionen bis 0.32.0 kennen den neuen Update-Weg noch nicht und müssen einmal von Hand auf 0.32.1 oder neuer gebracht werden.
+
+## macOS selbst bauen
+
+Für macOS gibt es in diesem Fork **keine fertigen Pakete und keinen Updater-Feed**. Wer Zettel auf einem Mac
+(Apple Silicon) nutzen will, baut die App selbst. Voraussetzungen: Xcode Command Line Tools
+(`xcode-select --install`) und Homebrew. Der Brew-Einzeiler installiert die Abhängigkeiten:
+
+```bash
+brew install node pnpm rustup-init python@3.12 openjdk@17 pango gdk-pixbuf libffi cairo && rustup-init -y
+```
+
+Danach im geklonten Repository (Terminal, Apple Silicon):
+
+```bash
+git clone https://github.com/Grizaster/zettel-einfach.git
+cd zettel-einfach
+export PATH="$(brew --prefix)/opt/openjdk@17/bin:$PATH"
+PYTHON="$(brew --prefix)/opt/python@3.12/bin/python3.12"
+pnpm install
+cd sidecar
+"$PYTHON" -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt pyinstaller==6.22.3
+python build.py
+cd ..
+python cli/build.py
+./tools/download-validator.sh
+./tools/build-jre.sh
+pnpm tauri build --no-sign --config src-tauri/tauri.bundle.conf.json
+```
+
+Das Ergebnis liegt unter `src-tauri/target/release/bundle/macos/` (`.app` und `.dmg`). Der Build ist
+**nicht OS-signiert** (Gatekeeper-Warnung; mit Rechtsklick → Öffnen starten) und enthält **kein ERiC**
+(ELSTER-Direktversand ist ausgeblendet; der XML-Export funktioniert). Wer ERiC selbst bündeln will,
+muss es lizenzrechtlich und technisch selbst einrichten (`docs/elster-eric.md`). Für Intel-Macs ist
+Homebrew 2026 ohne fertige Bottles; dort baut Homebrew die Bibliotheken aus dem Quellcode oder du
+nutzt MacPorts – der übrige Ablauf bleibt gleich.
 
 ## Herkunft, Lizenz und Abgrenzung
 

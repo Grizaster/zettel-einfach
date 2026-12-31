@@ -113,7 +113,7 @@ if (artifacts.macosX64) {
 }
 
 if (availablePlatforms.length === 0) fail("Keine Update-Pakete angegeben.");
-const required = ["linux", "windows", "darwin-aarch64"];
+const required = ["linux", "windows"];
 const missing = required.filter((platform) => !availablePlatforms.includes(platform));
 if (missing.length > 0 && !allowPartial) {
   fail(`Unvollständiger Release: es fehlen ${missing.join(", ")}. Für einen Test --allow-partial nutzen; sonst keine unvollständigen Feeds veröffentlichen.`);
