@@ -83,6 +83,25 @@ muss es lizenzrechtlich und technisch selbst einrichten (`docs/elster-eric.md`).
 Homebrew 2026 ohne fertige Bottles; dort baut Homebrew die Bibliotheken aus dem Quellcode oder du
 nutzt MacPorts – der übrige Ablauf bleibt gleich.
 
+## Docker: Server und Client
+
+Es gibt zwei Container-Images, die im CI gebaut und auf Anforderung nach GHCR gepusht werden:
+
+- **Server:** `ghcr.io/grizaster/zettel-einfach-server:<version>` (Datenhaltung/Verwaltung; Einrichtung im Browser unter Port 8420).
+- **Client:** `ghcr.io/grizaster/zettel-einfach-client:<version>` (Linux-Desktop-App unter Xvfb/x11vnc/noVNC; Browseransicht unter Port 6080).
+
+```bash
+docker compose up -d
+# Server:  http://127.0.0.1:8420
+# Client:  http://127.0.0.1:6080/vnc.html?autoconnect=true&resize=scale
+```
+
+Die Compose-Datei liegt unter [docker/compose.yml](./docker/compose.yml), alle Details und
+Grenzen in [docs/docker.md](./docs/docker.md). **Kein Alpine:** Der Stack besteht aus
+glibc-Binaries (Node-Server, Rust-Host, PyInstaller/WeasyPrint-Sidecar, Temurin-JRE) und der Client
+braucht WebKitGTK 4.1; ein musl-Neubau lohnt sich hier nicht. Der Client-Container ist eine
+Browser-Fernsicht auf die Linux-App, kein vollwertiger Web-Client.
+
 ## Herkunft, Lizenz und Abgrenzung
 
 - **Basis:** [jonax1337/Zettel](https://github.com/jonax1337/Zettel), MIT-Lizenz. Die Copyright-Hinweise von Jonas Laux und den Zettel-Mitwirkenden bleiben erhalten; siehe [LICENSE](./LICENSE).

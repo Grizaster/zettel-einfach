@@ -28,6 +28,11 @@ on:
         type: string
         required: false
         default: 'Neue Version der Zettel-Einfach App.'
+      push_images:
+        description: 'Server- und Client-Container-Images nach GHCR pushen (braucht packages: write)'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -499,6 +504,135 @@ jobs:
             --version "$VERSION" --notes "$NOTES" \
             --deb "$DEB" --deb-sig "$DEB_SIG" \
             --windows "$WIN" --windows-sig "$WIN_SIG"
+
+  # Browser-visible view of the Linux desktop client: Xvfb + x11vnc + noVNC.
+  # Built from the same Linux .deb artifact as the desktop build, never from the
+  # Alpine/musl path (the Tauri binary and its WebKitGTK dependencies are glibc).
+  client-image:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: zettel-linux-x86_64
+          path: dist
+
+      - name: Image metadata
+        id: meta
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build client image
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          deb="$(find dist -name '*.deb' ! -name '*.sig' | head -n1)"
+          test -f "$deb"
+          cp "$deb" docker/client/Zettel_amd64.deb
+          docker build -f docker/client/Dockerfile --build-arg VERSION="$VERSION" -t "zettel-client:$VERSION" .
+
+      - name: Smoke test client image
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          docker run -d --name zettel-client-smoke -p 127.0.0.1:16080:6080 \
+            -e VNC_PASSWORD=smoke-test "zettel-client:$VERSION"
+          ok=false
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:16080/vnc.html >/dev/null 2>&1; then ok=true; break; fi
+            sleep 1
+          done
+          if [ "$ok" != true ]; then
+            echo "::error::noVNC wurde nicht rechtzeitig erreichbar."
+            docker logs zettel-client-smoke 2>&1 | tail -80 || true
+            docker rm -f zettel-client-smoke >/dev/null 2>&1 || true
+            exit 1
+          fi
+          app=false
+          for i in $(seq 1 60); do
+            if docker exec zettel-client-smoke pgrep -f '/usr/bin/zettel' >/dev/null 2>&1; then app=true; break; fi
+            sleep 1
+          done
+          if [ "$app" != true ]; then
+            echo "::error::Zettel-Prozess läuft im Client-Container nicht."
+            docker exec zettel-client-smoke ps aux >&2 || true
+            docker logs zettel-client-smoke 2>&1 | tail -100 || true
+            docker rm -f zettel-client-smoke >/dev/null 2>&1 || true
+            exit 1
+          fi
+          docker logs zettel-client-smoke 2>&1 | tail -40
+          docker stop -t 10 zettel-client-smoke >/dev/null
+          docker rm -f zettel-client-smoke >/dev/null 2>&1 || true
+
+      - name: Save client image
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/client"
+          docker save "zettel-client:$VERSION" | gzip -c > "$RUNNER_TEMP/client/zettel-client-$VERSION-image-linux-x86_64.tar.gz"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zettel-client-image
+          path: ${{ runner.temp }}/client/zettel-client-*-image-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  docker-push:
+    needs: [server, client-image]
+    if: github.event_name == 'workflow_dispatch' && inputs.push_images == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: zettel-server-image
+          path: dist/server
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: zettel-client-image
+          path: dist/client
+
+      - name: Push to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.client-image.outputs.version }}
+        run: |
+          set -euo pipefail
+          test -n "$VERSION"
+          server_tar="$(find dist/server -name 'zettel-server-*-image-linux-x86_64.tar.gz' | head -n1)"
+          client_tar="$(find dist/client -name 'zettel-client-*-image-linux-x86_64.tar.gz' | head -n1)"
+          test -f "$server_tar" && test -f "$client_tar"
+          docker load --input "$server_tar"
+          docker load --input "$client_tar"
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          owner="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          push_image() {
+            local source="$1" name="$2"
+            local target="ghcr.io/${owner}/${name}"
+            docker tag "$source" "${target}:${VERSION}"
+            docker tag "$source" "${target}:latest"
+            docker push "${target}:${VERSION}"
+            docker push "${target}:latest"
+          }
+          push_image "zettel-server:${VERSION}" zettel-einfach-server
+          push_image "zettel-client:${VERSION}" zettel-einfach-client
 
   release:
     needs: [prepare, build, server, android]

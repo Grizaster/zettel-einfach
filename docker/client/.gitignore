@@ -1,0 +1,2 @@
+# CI-built Linux .deb is copied here temporarily; never commit it.
+*.deb

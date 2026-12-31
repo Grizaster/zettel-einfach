@@ -1,0 +1,33 @@
+# Zettel-Einfach container images for the fork (GHCR).
+#
+# Build locally the same way CI does, then push.  The images are deliberately
+# Debian/Ubuntu based: Zettel ships glibc binaries (Node SEA, Rust host, PyInstaller
+# sidecar, Temurin JRE) and the desktop .deb needs WebKitGTK 4.1 from Ubuntu 22.04.
+# Alpine/musl would require rebuilding all of those and is not a supported path.
+name: zettel-einfach
+
+services:
+  server:
+    image: ghcr.io/grizaster/zettel-einfach-server:${ZETTEL_VERSION:-latest}
+    ports:
+      - "127.0.0.1:8420:8420"
+    volumes:
+      - zettel-server-data:/data
+    restart: unless-stopped
+
+  client:
+    image: ghcr.io/grizaster/zettel-einfach-client:${ZETTEL_VERSION:-latest}
+    ports:
+      - "127.0.0.1:6080:6080"
+    environment:
+      # Optional; set it to protect the VNC view. Empty = no VNC password.
+      VNC_PASSWORD: ${VNC_PASSWORD:-}
+    volumes:
+      - zettel-client-home:/home/zettel
+      - zettel-client-files:/data
+    restart: unless-stopped
+
+volumes:
+  zettel-server-data:
+  zettel-client-home:
+  zettel-client-files:
