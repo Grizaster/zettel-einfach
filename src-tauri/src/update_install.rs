@@ -15,6 +15,7 @@ use minisign_verify::{PublicKey, Signature};
 use semver::Version;
 use serde::Serialize;
 use tauri::{AppHandle, Manager, ResourceId, Webview};
+#[cfg(not(target_os = "linux"))]
 use tauri_plugin_updater::UpdaterExt;
 
 use crate::updates::UPDATE_PUBKEY;
@@ -470,8 +471,11 @@ fn apply_local_native(app: AppHandle, path: String) -> Result<PreparedVersion, S
         "notes": "",
         "platforms": platforms,
     });
-    let update = app
+    let updater = app
         .updater_builder()
+        .build()
+        .map_err(|e| format!("Update konnte nicht vorbereitet werden: {e}"))?;
+    let update = updater
         .restore_update(raw)
         .map_err(|e| format!("Update konnte nicht vorbereitet werden: {e}"))?
         .ok_or_else(|| "Update wurde vom Installer nicht angenommen.".to_string())?;

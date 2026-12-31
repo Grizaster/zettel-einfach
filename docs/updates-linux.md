@@ -33,6 +33,22 @@ eigenen Signaturschlüssel und einen eigenen Feed.
 - **Bootstrap:** Installationen bis 0.32.0 haben diesen Code noch nicht. Einmal die neue Version von
   Hand installieren (gleicher Einzeiler wie bisher); ab 0.32.1 funktionieren Online- und Offline-Update.
 
+## Windows und macOS
+
+- **Online:** Dieselbe Feed-URL und derselbe Schlüssel. Tauri wählt `windows-x86_64` (NSIS-`.exe`),
+  `darwin-aarch64` (Apple Silicon) bzw. `darwin-x86_64` (Intel); die Pakete werden mit
+  `downloadAndInstall` geladen, signiert geprüft und installiert.
+- **Offline:** Windows-`.exe` (oder `.msi`) + gleichnamige `.exe.sig` bzw. macOS-`.app.tar.gz` +
+  `.app.tar.gz.sig` im selben Ordner ablegen und in Einstellungen → Updates → „Update aus Datei
+  installieren“ wählen. Die App prüft Signatur und Version und übergibt die Bytes dem nativen
+  Tauri-Installer (`restore_update`/`install`).
+- **Bauen:** Der Workflow `Build` (`.github/workflows/build.yml`) baut alle drei Plattformen per
+  `workflow_dispatch`. Windows wird nur als NSIS gebaut: MSI/WiX scheitert an zu langen Sidecar-
+  Pfaden, NSIS ist ohnehin der Installer des Updaters.
+- **Noch offen:** Ohne Windows-/macOS-Developer-Zertifikate gibt es SmartScreen-/Gatekeeper-Warnungen.
+  Intel-macOS braucht einen eigenen `darwin-x86_64`-Build. Außerdem fehlen in diesem Fork die
+  ERiC-Secrets (`ERIC_HERSTELLER_ID` + ERiC-Bundle); CI-Builds ohne sie blenden ELSTER aus.
+
 ## Version veröffentlichen
 
 ```bash
@@ -57,10 +73,14 @@ pnpm exec tauri bundle --config src-tauri/tauri.bundle.conf.json --bundles deb
 # -> bundle/deb/Zettel_<v>_amd64.deb + .deb.sig
 
 # 6. Feed veröffentlichen (Nextcloud-App-Token in ~/.config/nc-belege.token)
-node scripts/publish-linux-update.mjs \
+#    Ohne eine Plattform ist --allow-partial nötig; vollständige Feeds haben Linux, Windows und macOS.
+node scripts/publish-update.mjs --version 0.32.1 --notes "Kurz und Knapp" \
   --deb src-tauri/target/release/bundle/deb/Zettel_0.32.1_amd64.deb \
-  --sig src-tauri/target/release/bundle/deb/Zettel_0.32.1_amd64.deb.sig \
-  --version 0.32.1 --notes "Kurz und Knapp"
+  --deb-sig src-tauri/target/release/bundle/deb/Zettel_0.32.1_amd64.deb.sig \
+  --windows src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Zettel_0.32.1_x64-setup.exe \
+  --windows-sig src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Zettel_0.32.1_x64-setup.exe.sig \
+  --macos src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Zettel_0.32.1_aarch64.app.tar.gz \
+  --macos-sig src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Zettel_0.32.1_aarch64.app.tar.gz.sig
 ```
 
 **Ohne Upload prüfen:** `--no-upload` gibt nur das Manifest aus. **Paket prüfen:**
@@ -82,7 +102,10 @@ Das Kommando muss `Update vX ist gültig und neuer als vY.` ausgeben; die Signat
   "pub_date": "2026-12-31T00:00:00Z",
   "platforms": {
     "linux-x86_64-deb": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_amd64.deb"},
-    "linux-x86_64": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_amd64.deb"}
+    "linux-x86_64": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_amd64.deb"},
+    "windows-x86_64": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_x64-setup.exe"},
+    "windows-x86_64-nsis": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_x64-setup.exe"},
+    "darwin-aarch64": {"signature": "<base64>", "url": "https://…/Zettel_0.32.1_aarch64.app.tar.gz"}
   }
 }
 ```
@@ -96,7 +119,9 @@ erzwingt die Bindung.
 - Der Linux-Updater tauscht nur die Systemdateien; er braucht weiterhin die System-WebKitGTK/GTK-
   Bibliotheken (siehe `ldd` / `deb`-Depends). Wirklich selbsttragend wäre erst AppImage/Flatpak oder
   das Mitbündeln der Laufzeitbibliotheken.
-- Die Windows/macOS-Pakete nutzen weiterhin den Tauri-Installer (`downloadAndInstall`). Für sie gibt es
-  in diesem Fork keinen eigenen Feed/CI-Release; die Endpunkt-URL ist aber derselbe Fork-Feed.
+- Windows/macOS haben einen eigenen Feed-Eintrag und Offline-Weg, aber noch keine OS-Codesignatur.
+  Der Feed allein macht sie nicht „fertig“: Vor einer öffentlichen Freigabe müssen Builds, zweiter
+  macOS-Build (Intel), Signierung und mindestens ein Installations-/Update-Test auf echter Hardware
+  durchlaufen.
 - `pkexec` ist auf Manjaro/Desktop mit Polkit-Agent vorhanden; in headless/Container-Umgebungen
   scheitert es ohne Agent.
