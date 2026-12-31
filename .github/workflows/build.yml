@@ -321,6 +321,9 @@ jobs:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
           echo "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
@@ -336,6 +339,11 @@ jobs:
           fi
           test -n "$APPLE_SIGNING_IDENTITY"
           echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY" >> "$GITHUB_ENV"
+          # Tauri treats an empty APPLE_SIGNING_IDENTITY as a signing request, so only export the
+          # optional notarization values when a certificate was actually configured.
+          [ -n "${APPLE_ID:-}" ] && echo "APPLE_ID=$APPLE_ID" >> "$GITHUB_ENV"
+          [ -n "${APPLE_PASSWORD:-}" ] && echo "APPLE_PASSWORD=$APPLE_PASSWORD" >> "$GITHUB_ENV"
+          [ -n "${APPLE_TEAM_ID:-}" ] && echo "APPLE_TEAM_ID=$APPLE_TEAM_ID" >> "$GITHUB_ENV"
 
       - name: Build Tauri app (Linux — .deb only)
         if: matrix.os == 'ubuntu-22.04'
@@ -367,11 +375,6 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
           # Compiled in for filing through ERiC (src-tauri/src/eric); a build without it hides the feature.
           ERIC_HERSTELLER_ID: ${{ secrets.ERIC_HERSTELLER_ID }}
-          # Used by Tauri when a Developer ID certificate was imported above (optional).
-          APPLE_SIGNING_IDENTITY: ${{ env.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: pnpm tauri build ${{ env.SIGNING_FLAGS }} --config src-tauri/tauri.bundle.conf.json --target ${{ matrix.rust-target }}
 
       # ---------- Upload ----------
