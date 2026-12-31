@@ -10,6 +10,8 @@
     startIso?: string;
     endIso?: string;
     disabled?: boolean;
+    /** Set to -1 when the trigger is an optional extra beside a faster keyboard path. */
+    triggerTabindex?: number;
     class?: string;
   };
 
@@ -17,6 +19,7 @@
     startIso = $bindable(""),
     endIso = $bindable(""),
     disabled = false,
+    triggerTabindex,
     class: klass,
   }: Props = $props();
 
@@ -83,6 +86,7 @@
 <Popover.Root bind:open>
   <Popover.Trigger
     {disabled}
+    tabindex={triggerTabindex}
     class={cn(
       "inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-input bg-transparent px-2 h-7 text-xs",
       "text-muted-foreground transition-colors cursor-pointer",

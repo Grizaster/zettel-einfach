@@ -18,6 +18,7 @@
   } from "../../invoice/line-items";
   import FieldError from "./FieldError.svelte";
   import TotalsBlock from "./TotalsBlock.svelte";
+  import { updatePriceText } from "./prices";
   import { CELL_FIELD } from "./quiet-field";
   import { keepsSavedAmount, SAVED_AMOUNTS_HINT } from "./stored-amounts";
 
@@ -90,6 +91,35 @@
     listElement?.querySelector<HTMLInputElement>(`[data-line-description="${uid}"]`)?.focus();
   }
 
+  /** Tab walks Leistung → Menge → Einheit → Preis → USt → nächste Zeile; these shortcuts replace the
+   * mouse-only row buttons without adding tab stops to every row. */
+  function onLineKey(e: KeyboardEvent, idx: number) {
+    if (readOnly || !e.altKey) return;
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      const to = e.key === "ArrowUp" ? idx - 1 : idx + 1;
+      if (to < 0 || to >= items.length) return;
+      e.preventDefault();
+      const uid = items[idx].uid;
+      moveItem(idx, to);
+      void focusDescription(uid);
+      return;
+    }
+    if (e.key === "Delete" || e.key === "Backspace") {
+      if (items.length <= 1) return;
+      e.preventDefault();
+      const nextUid = items[idx + 1]?.uid ?? items[idx - 1]?.uid ?? null;
+      removeItem(idx);
+      if (nextUid !== null) void focusDescription(nextUid);
+    }
+  }
+
+  /** Clicking or tabbing into a price selects the old amount, so typing replaces it immediately. */
+  function selectPriceOnFocus(input: HTMLInputElement) {
+    requestAnimationFrame(() => {
+      if (document.activeElement === input) input.select();
+    });
+  }
+
   function addFromCatalog(catalogItem: CatalogItem) {
     items = [...items, lineItemFromCatalog(catalogItem, { vatExempt, language })];
   }
@@ -137,6 +167,7 @@
   {/if}
 
   {#each items as it, idx (it.uid)}
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
       class="line"
       class:dragged={dragIndex === idx}
@@ -144,10 +175,11 @@
       role="group"
       aria-label="Position {idx + 1}"
       animate:flip={{ duration: 150 }}
+      onkeydown={(e) => onLineKey(e, idx)}
       ondragover={(e) => onDragOver(e, idx)}
       ondrop={() => onDrop(idx)}
     >
-      <!-- Pointer-only: the labelled buttons "nach oben" and "nach unten" move a position by keyboard. -->
+      <!-- Pointer-only grip; the buttons "nach oben"/"nach unten" and Alt+↑/↓ move a row, Alt+Entf removes it. -->
       <div class="a-handle handle" aria-hidden="true">
         <span
           class="grip"
@@ -199,9 +231,22 @@
       <div class="a-price cell">
         <span class="cap" aria-hidden="true">Einzelpreis</span>
         <Input
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          spellcheck={false}
           bind:value={it.priceText}
+          oninput={(e) => updatePriceText(it, e.currentTarget.value)}
           onblur={() => commitPriceText(it)}
+          onfocus={(e) => selectPriceOnFocus(e.currentTarget)}
+          onmouseup={(e) => {
+            if (e.currentTarget.selectionStart === e.currentTarget.selectionEnd) {
+              e.preventDefault();
+              e.currentTarget.select();
+            }
+          }}
           placeholder="0,00"
+          title="Einzelpreis direkt eintippen – Tab springt zur nächsten Zelle."
           aria-label="Einzelpreis der Position {idx + 1} in {currency}"
           disabled={readOnly}
           class="{CELL_FIELD} text-right tabular-nums"
@@ -244,6 +289,7 @@
             <button
               type="button"
               class={detailButton}
+              tabindex="-1"
               onclick={() => {
                 it.showDetail = false;
                 it.longDescription = "";
@@ -253,11 +299,16 @@
               <X class="size-3" /> Detail entfernen
             </button>
           {:else}
-            <button type="button" class={detailButton} onclick={() => (it.showDetail = true)} disabled={readOnly}>
+            <button type="button" class={detailButton} tabindex="-1" onclick={() => (it.showDetail = true)} disabled={readOnly}>
               <FileText class="size-3" /> Detail-Beschreibung
             </button>
           {/if}
-          <LinePeriodPopover bind:startIso={it.periodStartIso} bind:endIso={it.periodEndIso} disabled={readOnly} />
+          <LinePeriodPopover
+            bind:startIso={it.periodStartIso}
+            bind:endIso={it.periodEndIso}
+            disabled={readOnly}
+            triggerTabindex={-1}
+          />
         </div>
       </div>
 
@@ -266,20 +317,24 @@
           <button
             type="button"
             class={moveButton}
+            tabindex="-1"
             onclick={() => moveItem(idx, idx - 1)}
             disabled={idx === 0 || readOnly}
-            title="Nach oben"
+            title="Nach oben (Alt+↑)"
             aria-label="Position {idx + 1} nach oben"
+            aria-keyshortcuts="Alt+ArrowUp"
           >
             <ChevronUp class="size-3.5" />
           </button>
           <button
             type="button"
             class={moveButton}
+            tabindex="-1"
             onclick={() => moveItem(idx, idx + 1)}
             disabled={idx === items.length - 1 || readOnly}
-            title="Nach unten"
+            title="Nach unten (Alt+↓)"
             aria-label="Position {idx + 1} nach unten"
+            aria-keyshortcuts="Alt+ArrowDown"
           >
             <ChevronDown class="size-3.5" />
           </button>
@@ -289,10 +344,12 @@
           variant="ghost"
           size="icon"
           class="size-7 text-muted-foreground hover:text-destructive"
+          tabindex={-1}
           onclick={() => removeItem(idx)}
           disabled={items.length === 1 || readOnly}
-          title="Position entfernen"
+          title="Position entfernen (Alt+Entf)"
           aria-label="Position {idx + 1} entfernen"
+          aria-keyshortcuts="Alt+Delete"
         >
           <Trash2 />
         </Button>

@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { newLineItem } from "../../invoice/line-items";
 import { documentErrors } from "./editor-validation";
-import { commitPendingPrices } from "./prices";
+import { commitPendingPrices, updatePriceText } from "./prices";
+
+describe("updatePriceText", () => {
+  it("updates the unit price while typing without reformatting the text", () => {
+    const item = { priceText: "", unitPrice: 0 };
+    updatePriceText(item, "12,5");
+    expect(item.unitPrice).toBe(1250);
+    expect(item.priceText).toBe("12,5");
+    updatePriceText(item, "12,50");
+    expect(item.unitPrice).toBe(1250);
+    expect(item.priceText).toBe("12,50");
+  });
+});
 
 describe("commitPendingPrices", () => {
   it("turns typed price text into the unit price and writes it back canonically", () => {

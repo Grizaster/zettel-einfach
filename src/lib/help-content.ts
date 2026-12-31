@@ -16,7 +16,7 @@ export const HELP_QUESTIONS: readonly HelpQuestion[] = [
     id: "invoice-write",
     question: "Wie schreibe ich eine Rechnung?",
     answer:
-      "„Neue Rechnung“ öffnet das Formular. Kunde auswählen oder neu anlegen, Positionen mit Menge und Preis eintragen und als Entwurf speichern. Danach in der Rechnung prüfen, ausstellen und als PDF speichern oder per E-Mail versenden.",
+      "„Neue Rechnung“ öffnet das Formular. Kunde auswählen oder neu anlegen, Positionen mit Menge und Preis eintragen und als Entwurf speichern. Danach in der Rechnung prüfen, ausstellen und als PDF speichern oder per E-Mail versenden. Im Preis-Feld einfach tippen; Tab springt zur nächsten Zelle. Alt+↑/↓ verschiebt eine Position, Alt+Entf entfernt sie.",
     links: [{ label: "Neue Rechnung öffnen", href: "/invoices/new" }],
   },
   {

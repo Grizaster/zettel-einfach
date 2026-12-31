@@ -23,6 +23,7 @@
   import ConnectionGate from "./ConnectionGate.svelte";
   import OnboardingWizard from "./OnboardingWizard.svelte";
   import Sidebar from "./Sidebar.svelte";
+  import DesktopContextMenu from "./DesktopContextMenu.svelte";
   import { isOnboardingDismissed } from "./onboarding-dismissal";
 
   let { children }: { children?: Snippet } = $props();
@@ -198,6 +199,7 @@
 </div>
 
 <CommandPalette bind:open={paletteOpen} />
+<DesktopContextMenu />
 
 {#if onboardingOpen}
   <OnboardingWizard

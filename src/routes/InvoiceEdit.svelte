@@ -380,7 +380,7 @@
   back={{ href: "/invoices", label: "Rechnungen" }}
   help={{
     title: "Rechnung schreiben",
-    text: "Auf dem Blatt wie im späteren PDF ausfüllen: Kunde, Datum, Positionen und Zahlungsziel. „Entwurf speichern“ legt die Rechnung nur an; prüfen, ausstellen und versenden erfolgt danach in der Rechnungsansicht.",
+    text: "Auf dem Blatt wie im späteren PDF ausfüllen: Kunde, Datum, Positionen und Zahlungsziel. Im Preis-Feld einfach tippen; Tab springt zur nächsten Zelle. Alt+↑/↓ verschiebt eine Position, Alt+Entf entfernt sie. „Entwurf speichern“ legt die Rechnung nur an; prüfen, ausstellen und versenden erfolgt danach in der Rechnungsansicht.",
   }}
 />
 
