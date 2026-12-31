@@ -46,8 +46,15 @@ eigenen Signaturschlüssel und einen eigenen Feed.
   `workflow_dispatch`. Windows wird nur als NSIS gebaut: MSI/WiX scheitert an zu langen Sidecar-
   Pfaden, NSIS ist ohnehin der Installer des Updaters.
 - **Noch offen:** Ohne Windows-/macOS-Developer-Zertifikate gibt es SmartScreen-/Gatekeeper-Warnungen.
-  Intel-macOS braucht einen eigenen `darwin-x86_64`-Build. Außerdem fehlen in diesem Fork die
-  ERiC-Secrets (`ERIC_HERSTELLER_ID` + ERiC-Bundle); CI-Builds ohne sie blenden ELSTER aus.
+  Für die optionale OS-Signierung sind diese GitHub-Secrets vorgesehen (fehlen sie, bleibt der Build
+  unsigniert):
+  - Windows: `WINDOWS_CERTIFICATE` (Base64-`.pfx`), `WINDOWS_CERTIFICATE_PASSWORD`
+  - macOS: `APPLE_CERTIFICATE` (Base64-`.p12`), `APPLE_CERTIFICATE_PASSWORD`, optional
+    `APPLE_SIGNING_IDENTITY`; für Notarisierung zusätzlich `APPLE_ID`, `APPLE_PASSWORD`
+    (App-spezifisches Passwort), `APPLE_TEAM_ID`
+  Der Workflow importiert die Zertifikate automatisch, sobald die Secrets gesetzt sind.
+  Außerdem fehlen in diesem Fork die ERiC-Secrets (`ERIC_DEPLOY_KEY` + `ERIC_HERSTELLER_ID` mit
+  eigenem Vertrag/Zugang zum ERiC-Entwicklerbereich); CI-Builds ohne sie blenden ELSTER aus.
 
 ## Version veröffentlichen
 
