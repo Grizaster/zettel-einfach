@@ -103,13 +103,20 @@ export async function checkForUpdate(target: UpdateTarget): Promise<UpdateCheck>
   };
 }
 
-/** Offline update on Linux: selects a signed `.deb` (its `.sig` file sits next to it) and installs it. */
+/** Extensions of the offline update file for the current desktop platform. */
+export function updatePackageExtensions(): string[] {
+  if (usesLinuxPackageUpdater()) return ["deb"];
+  if (typeof navigator !== "undefined" && /Mac/.test(navigator.userAgent)) return ["gz"];
+  return ["exe", "msi"];
+}
+
+/** Offline update: selects a signed platform update package; its `.sig` file sits next to it. */
 export async function pickUpdatePackage(): Promise<string | null> {
   if (!isTauri()) return null;
   const picked = await openDialog({
     multiple: false,
     directory: false,
-    filters: [{ name: "Zettel-Update", extensions: ["deb"] }],
+    filters: [{ name: "Zettel-Update", extensions: updatePackageExtensions() }],
   });
   return typeof picked === "string" ? picked : null;
 }

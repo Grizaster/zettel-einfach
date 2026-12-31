@@ -9,6 +9,7 @@
     currentUpdateTarget,
     getUpdateChannel,
     installLocalUpdate,
+    isTauri,
     pickUpdatePackage,
     setUpdateChannel,
     usesLinuxPackageUpdater,
@@ -24,6 +25,7 @@
   let localUpdating = $state(false);
   let betaUpdates = $state(getUpdateChannel() === "beta");
   const linuxPackage = usesLinuxPackageUpdater();
+  const offlineUpdate = isTauri();
   // The last check in this session: undefined = not checked yet, null = up to date, otherwise the version found.
   let latestVersion = $state<string | null | undefined>(undefined);
 
@@ -133,13 +135,18 @@
     {updateChecking ? "Prüfe…" : "Nach Updates suchen"}
   </Button>
 
-  {#if linuxPackage}
+  {#if offlineUpdate}
     <div class="mt-6 border-t pt-5">
       <h3 class="text-sm font-bold">Offline-Update</h3>
       <p class="mt-1 max-w-lg text-[13px] text-muted-foreground">
-        Ohne Internet: Lade auf einem anderen Rechner <code>Zettel_&lt;Version&gt;_amd64.deb</code> und die
-        gleichnamige <code>.deb.sig</code>-Datei herunter und lege beide im selben Ordner ab. Das Paket wird
-        vor der Installation signiert geprüft; für das Austauschen fragt Zettel nach dem System-Passwort.
+        Ohne Internet: Lade Update-Paket und gleichnamige <code>.sig</code>-Datei
+        {#if linuxPackage}
+          (<code>Zettel_&lt;Version&gt;_amd64.deb</code> + <code>.deb.sig</code>)
+        {:else}
+          (<code>.exe</code> unter Windows bzw. <code>.app.tar.gz</code> unter macOS, jeweils mit <code>.sig</code>)
+        {/if}
+        herunter und lege beide im selben Ordner ab. Das Paket wird vor der Installation signiert
+        geprüft.
       </p>
       <Button type="button" variant="outline" class="mt-3" onclick={onLocalUpdate} disabled={localUpdating || updateChecking}>
         <RefreshCw class={cn("size-4", localUpdating && "animate-spin")} />

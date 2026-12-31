@@ -14,7 +14,8 @@ use flate2::read::GzDecoder;
 use minisign_verify::{PublicKey, Signature};
 use semver::Version;
 use serde::Serialize;
-use tauri::{Manager, ResourceId, Webview};
+use tauri::{AppHandle, Manager, ResourceId, Webview};
+use tauri_plugin_updater::UpdaterExt;
 
 use crate::updates::UPDATE_PUBKEY;
 
@@ -386,31 +387,100 @@ pub async fn apply_update(path: String, signature: String) -> Result<(), String>
     .map_err(|e| format!("Update-Installation konnte nicht ausgeführt werden: {e}"))?
 }
 
-/// Offline update: the user picks `Zettel_<version>_amd64.deb`; its `.sig` file must sit next to it.
+/// Offline update: the user picks a signed package; its `.sig` file must sit next to it.
+/// Linux swaps its `.deb` archive itself (also on Manjaro); Windows/macOS hand the verified bytes
+/// to Tauri's native installer, which knows NSIS/MSI and the macOS app-bundle swap.
 #[tauri::command]
-pub async fn apply_local_update(path: String) -> Result<PreparedVersion, String> {
+pub async fn apply_local_update(app: AppHandle, path: String) -> Result<PreparedVersion, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let package_path = PathBuf::from(&path);
-        if package_path.extension().and_then(|ext| ext.to_str()) != Some("deb") {
-            return Err("Bitte eine Zettel-Debian-Datei (.deb) auswählen.".to_string());
+        #[cfg(target_os = "linux")]
+        {
+            let _ = app;
+            return apply_local_linux(path);
         }
-        let signature_path = PathBuf::from(format!("{path}.sig"));
-        let signature = fs::read_to_string(&signature_path).map_err(|_| {
-            format!(
-                "Die Signaturdatei fehlt. Bitte {} zusammen mit dem Paket bereitstellen.",
-                signature_path.file_name().unwrap_or_default().to_string_lossy()
-            )
-        })?;
-        let signature = signature.trim().to_string();
-        let bytes = fs::read(&package_path).map_err(|e| format!("Update-Paket konnte nicht gelesen werden: {e}"))?;
-        let version = verify_package(&bytes, &signature)?;
-        run_pkexec(&package_path, &signature)?;
-        Ok(PreparedVersion {
-            version: version.to_string(),
-        })
+        #[cfg(not(target_os = "linux"))]
+        {
+            apply_local_native(app, path)
+        }
     })
     .await
     .map_err(|e| format!("Offline-Update konnte nicht ausgeführt werden: {e}"))?
+}
+
+#[cfg(target_os = "linux")]
+fn apply_local_linux(path: String) -> Result<PreparedVersion, String> {
+    let package_path = PathBuf::from(&path);
+    if package_path.extension().and_then(|ext| ext.to_str()) != Some("deb") {
+        return Err("Bitte eine Zettel-Debian-Datei (.deb) auswählen.".to_string());
+    }
+    let signature_path = PathBuf::from(format!("{path}.sig"));
+    let signature = fs::read_to_string(&signature_path).map_err(|_| {
+        format!(
+            "Die Signaturdatei fehlt. Bitte {} zusammen mit dem Paket bereitstellen.",
+            signature_path.file_name().unwrap_or_default().to_string_lossy()
+        )
+    })?;
+    let signature = signature.trim().to_string();
+    let bytes = fs::read(&package_path).map_err(|e| format!("Update-Paket konnte nicht gelesen werden: {e}"))?;
+    let version = verify_package(&bytes, &signature)?;
+    run_pkexec(&package_path, &signature)?;
+    Ok(PreparedVersion {
+        version: version.to_string(),
+    })
+}
+
+#[cfg(not(target_os = "linux"))]
+fn apply_local_native(app: AppHandle, path: String) -> Result<PreparedVersion, String> {
+    let package_path = PathBuf::from(&path);
+    let lower = path.to_lowercase();
+    #[cfg(target_os = "windows")]
+    if !lower.ends_with(".exe") && !lower.ends_with(".msi") {
+        return Err("Bitte einen Zettel-Installer (.exe oder .msi) auswählen.".to_string());
+    }
+    #[cfg(target_os = "macos")]
+    if !lower.ends_with(".app.tar.gz") {
+        return Err("Bitte das Zettel-Update-Paket (.app.tar.gz) auswählen.".to_string());
+    }
+
+    let signature_path = PathBuf::from(format!("{path}.sig"));
+    let signature = fs::read_to_string(&signature_path).map_err(|_| {
+        format!(
+            "Die Signaturdatei fehlt. Bitte {} zusammen mit dem Paket bereitstellen.",
+            signature_path.file_name().unwrap_or_default().to_string_lossy()
+        )
+    })?;
+    let signature = signature.trim().to_string();
+    let bytes = fs::read(&package_path).map_err(|e| format!("Update-Paket konnte nicht gelesen werden: {e}"))?;
+    let version = verify_package(&bytes, &signature)?;
+
+    // Hand the verified bytes to the updater's own installer. The local manifest only supplies the
+    // target keys and the signature; no network request is made for the dummy https URL.
+    let entry = serde_json::json!({ "signature": signature, "url": "https://ncp.benibensn.de/offline-update" });
+    let platforms = serde_json::json!({
+        "windows-x86_64": entry,
+        "windows-x86_64-nsis": entry,
+        "windows-x86_64-msi": entry,
+        "darwin-aarch64": entry,
+        "darwin-x86_64": entry,
+        "darwin-aarch64-app": entry,
+        "darwin-x86_64-app": entry,
+    });
+    let raw = serde_json::json!({
+        "version": version.to_string(),
+        "notes": "",
+        "platforms": platforms,
+    });
+    let update = app
+        .updater_builder()
+        .restore_update(raw)
+        .map_err(|e| format!("Update konnte nicht vorbereitet werden: {e}"))?
+        .ok_or_else(|| "Update wurde vom Installer nicht angenommen.".to_string())?;
+    update
+        .install(&bytes)
+        .map_err(|e| format!("Update konnte nicht installiert werden: {e}"))?;
+    Ok(PreparedVersion {
+        version: version.to_string(),
+    })
 }
 
 #[cfg(test)]
