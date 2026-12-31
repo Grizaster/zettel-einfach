@@ -28,7 +28,9 @@ Zettel-Einfach ist eine **Tauri-2-Anwendung** (Svelte 5, Rust, Python-Sidecar f�
 | **Windows** | **CI-Testbuild 0.32.1 vorhanden** (NSIS-`.exe` + `.exe.sig` im selben Update-Share). Online-Update über den Fork-Feed und Offline-Update aus Datei sind implementiert. **Offen:** noch kein Test auf Windows-Hardware, keine OS-Codesignatur (SmartScreen-Warnung), CI-Build ohne ERiC (ELSTER ausgeblendet). |
 | **macOS** | **CI-Testbuild 0.32.1 für Apple Silicon vorhanden** (`.app.tar.gz` + `.app.tar.gz.sig` im selben Share). Online- und Offline-Update sind implementiert. **Offen:** noch kein Test auf Mac-Hardware, keine OS-Signierung/Notarisierung (Gatekeeper), kein Intel-Build (`darwin-x86_64`), CI-Build ohne ERiC. |
 
-Kurz: **Der aktuell auf echter Hardware gepflegte und geprüfte Update-Weg ist Linux.** Für Windows (NSIS) und macOS (Apple Silicon) liegen seit 0.32.1 CI-Testbuilds im gemeinsamen Feed; Installer und Updater sind implementiert, aber noch nicht auf Windows-/macOS-Hardware getestet. Die Angaben oben sollen das nicht schönreden.
+Kurz: **Der aktuell auf echter Hardware gepflegte und geprüfte Update-Weg ist Linux.** Für Windows (NSIS) und macOS liegen seit 0.32.1 CI-Testbuilds im gemeinsamen Feed; Installer und Updater sind implementiert, aber noch nicht auf Windows-/macOS-Hardware getestet. Die Angaben oben sollen das nicht schönreden.
+
+**ELSTER/ERiC:** In den CI-Builds ohne eigene ERiC-Secrets ist nur der Direktversand ausgeblendet; der XML-Export für Mein ELSTER bleibt nutzbar. Für den Direktversand braucht der Fork einen eigenen ERiC-Vertrag, eine eigene Hersteller-ID und ein privates ERiC-Bundle (`docs/elster-eric.md`; Workflow-Variable `ERIC_REPO` für ein eigenes Bundle-Repository).
 
 ## Installation und Update
 

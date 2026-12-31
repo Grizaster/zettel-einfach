@@ -153,8 +153,8 @@ jobs:
             librsvg2-dev libcairo2-dev libpango1.0-dev libgdk-pixbuf-2.0-dev \
             libffi-dev libssl-dev pkg-config
 
-      - name: Install macOS WeasyPrint deps
-        if: startsWith(matrix.os, 'macos')
+      - name: Install macOS WeasyPrint deps (Apple Silicon via Homebrew)
+        if: startsWith(matrix.os, 'macos') && matrix.rust-target == 'aarch64-apple-darwin'
         timeout-minutes: 35
         env:
           HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -163,6 +163,19 @@ jobs:
           HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: '1'
           HOMEBREW_NO_ANALYTICS: '1'
         run: brew install pango gdk-pixbuf libffi cairo
+
+      # Homebrew stopped shipping Intel bottles (Sep 2026) and builds from source on
+      # macos-15-intel; conda-forge has prebuilt osx-64 libraries instead.
+      - name: Install macOS WeasyPrint deps (Intel via conda-forge)
+        if: startsWith(matrix.os, 'macos') && matrix.rust-target == 'x86_64-apple-darwin'
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -Ls https://micro.mamba.pm/api/micromamba/osx-64/latest | tar -xj bin/micromamba
+          "$RUNNER_TEMP/bin/micromamba" create -y -p "$RUNNER_TEMP/weasy-libs" -c conda-forge --no-rc \
+            pango cairo gdk-pixbuf libffi
+          echo "DYLD_FALLBACK_LIBRARY_PATH=$RUNNER_TEMP/weasy-libs/lib" >> "$GITHUB_ENV"
 
       - name: Install GTK3 runtime (Windows)
         if: matrix.os == 'windows-latest'
