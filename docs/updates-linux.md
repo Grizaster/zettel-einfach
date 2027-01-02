@@ -37,6 +37,9 @@ eigenen Signaturschlüssel und einen eigenen Feed.
 
 - **Online:** Dieselbe Feed-URL und derselbe Schlüssel. Tauri wählt `windows-x86_64` (NSIS-`.exe`);
   das Paket wird mit `downloadAndInstall` geladen, signiert geprüft und installiert.
+- **Installer offline:** Der NSIS-Installer bettet den WebView2-Offline-Installer ein
+  (`webviewInstallMode: offlineInstaller`); die Installation braucht kein Internet. Das Paket ist
+  dadurch ca. 220 MB groß. Der Workflow prüft diese Einstellung vor jedem Windows-Build.
 - **Offline:** Windows-`.exe` (oder `.msi`) + gleichnamige `.exe.sig` im selben Ordner ablegen und in
   Einstellungen → Updates → „Update aus Datei installieren“ wählen. Die App prüft Signatur und
   Version und übergibt die Bytes dem nativen Tauri-Installer (`restore_update`/`install`).

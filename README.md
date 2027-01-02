@@ -25,7 +25,7 @@ Zettel-Einfach ist eine **Tauri-2-Anwendung** (Svelte 5, Rust, Python-Sidecar f�
 | Plattform | Stand in diesem Fork |
 |---|---|
 | **Linux** | Gebauter und getesteter Stand (`.deb`-Paket, auch für Manjaro/Arch per Entpacken). Online-Update über den eigenen Feed und Offline-Update aus einer signierten `.deb` sind eingerichtet. Siehe [docs/updates-linux.md](./docs/updates-linux.md). |
-| **Windows** | **CI-Testbuild 0.32.1 vorhanden** (NSIS-`.exe` + `.exe.sig` im selben Update-Share). Online-Update über den Fork-Feed und Offline-Update aus Datei sind implementiert. **Offen:** noch kein Test auf Windows-Hardware, keine OS-Codesignatur (SmartScreen-Warnung), CI-Build ohne ERiC (ELSTER ausgeblendet). |
+| **Windows** | **CI-Testbuild 0.32.1 vorhanden** (NSIS-`.exe` + `.exe.sig` im selben Update-Share). Der Installer bringt den WebView2-Offline-Installer mit und benötigt **kein Internet** bei der Installation. Online-Update über den Fork-Feed und Offline-Update aus Datei sind implementiert. **Offen:** noch kein Test auf Windows-Hardware, keine OS-Codesignatur (SmartScreen-Warnung), CI-Build ohne ERiC (ELSTER ausgeblendet). |
 | **macOS** | **Kein CI-Build und kein Feed-Eintrag in diesem Fork.** macOS-Nutzer bauen die App selbst aus dem Quellcode (Anleitung unten); der Fork liefert dafür keine fertigen Pakete und keinen automatischen Update-Weg. |
 
 Kurz: **Der aktuell gepflegte und geprüfte Update-Weg ist Linux; Windows wird zusätzlich als NSIS-Testbuild gebaut und im Feed angeboten.** macOS bleibt bewusst außen vor: Die CI-Runner und Homebrew-Bottles für Intel sind 2026 zu unzuverlässig; die Anleitung zum Selbstbauen steht unten. Die Angaben oben sollen das nicht schönreden.
@@ -42,7 +42,7 @@ Die genaue Einmal-Installation und der Update-Ablauf stehen in [docs/updates-lin
 
 - **Online:** Einstellungen → Updates → „Nach Updates suchen“; das signierte Paket wird geprüft und nach Bestätigung eingespielt.
 - **Offline (Linux):** `.deb` und die gleichnamige `.deb.sig` herunterladen, in Einstellungen → Updates → „Update aus Datei installieren“ auswählen.
-- **Windows (Teststand 0.32.1):** Im selben Share liegt `Zettel_0.32.1_x64-setup.exe` + `.sig` (NSIS). Online- und Offline-Weg sind implementiert; das Paket ist unsigniert für Windows und noch nicht auf echter Hardware getestet.
+- **Windows (Teststand 0.32.1):** Im selben Share liegt `Zettel_0.32.1_x64-setup.exe` + `.sig` (NSIS). Der Installer enthält den WebView2-Offline-Installer und braucht bei der Installation kein Internet (Paket dadurch ca. 220 MB). Online- und Offline-Weg sind implementiert; das Paket ist unsigniert für Windows und noch nicht auf echter Hardware getestet.
 - **macOS:** Kein Paket im Feed – bitte aus dem Quellcode bauen, siehe unten.
 - **Einmalig:** Versionen bis 0.32.0 kennen den neuen Update-Weg noch nicht und müssen einmal von Hand auf 0.32.1 oder neuer gebracht werden.
 

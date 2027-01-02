@@ -294,6 +294,16 @@ jobs:
           ERIC_HERSTELLER_ID: ${{ secrets.ERIC_HERSTELLER_ID }}
         run: pnpm tauri build ${{ env.SIGNING_FLAGS }} --config src-tauri/tauri.bundle.conf.json --target ${{ matrix.rust-target }} --bundles deb,updater
 
+      - name: Verify Windows installer is offline-capable
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $conf = Get-Content 'src-tauri/tauri.conf.json' -Raw | ConvertFrom-Json
+          $mode = $conf.bundle.windows.webviewInstallMode.type
+          if ($mode -ne 'offlineInstaller') {
+            throw "Windows-Installer muss WebView2 als offlineInstaller einbetten (gefunden: '$mode')."
+          }
+
       # MSI (WiX) rejects long sidecar paths and non-numeric pre-release versions, so the fork
       # ships Windows always as NSIS — it is also what the updater installs.
       - name: Build Tauri app (Windows — NSIS only)

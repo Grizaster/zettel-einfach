@@ -43,6 +43,10 @@
     "shortDescription": "Offline-first invoice generator",
     "longDescription": "Zettel — ZUGFeRD/Factur-X invoice generator for German freelancers and small businesses.",
     "windows": {
+      "webviewInstallMode": {
+        "type": "offlineInstaller",
+        "silent": true
+      },
       "nsis": {
         "installerHooks": "installer-hooks.nsh"
       }
