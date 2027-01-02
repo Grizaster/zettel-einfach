@@ -1,5 +1,3 @@
-// Installs the data source (local database or Zettel Server) before anything below can query.
-import "./lib/db/use-data-source";
 import { mount } from "svelte";
 import { getCurrentWebviewWindow } from "./lib/device/window";
 // Must load before the router so its hashchange listener runs first and can hold back a blocked navigation.
@@ -9,7 +7,8 @@ import "./app.css";
 import "./lib/theme.svelte";
 import "./lib/ui-preferences.svelte";
 import { isTauri } from "./lib/device/updater";
-import { startAfterCarryOver } from "./lib/device/connection-mode";
+import { installDataSource } from "./lib/db/data-source";
+import { runningConnectionMode, startAfterCarryOver } from "./lib/device/connection-mode";
 import { toast } from "./lib/ui";
 
 // The window starts hidden (tauri.conf.json) so the blank webview and the
@@ -37,6 +36,9 @@ async function revealWindow() {
 }
 
 function mountApp() {
+  // Install here, after every module (the driver included) has been evaluated. A top-level
+  // side-effect import can run before the driver object is initialised on some bundles.
+  installDataSource(runningConnectionMode());
   try {
     mount(App, {
       target: document.getElementById("app")!,
