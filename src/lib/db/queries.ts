@@ -32,6 +32,8 @@ type SettingsRow = {
   offer_number_counter: number | null;
   default_offer_validity_days: number | null;
   default_payment_terms_days: number;
+  default_payment_terms: string | null;
+  default_invoice_notes: string | null;
   logo_path: string | null;
   zugferd_profile: string;
   pdf_theme: string;
@@ -143,6 +145,8 @@ function mapSettings(r: SettingsRow): Settings {
     offerNumberCounter: r.offer_number_counter ?? 0,
     defaultOfferValidityDays: r.default_offer_validity_days ?? d.defaultOfferValidityDays,
     defaultPaymentTermsDays: r.default_payment_terms_days,
+    defaultPaymentTerms: r.default_payment_terms,
+    defaultInvoiceNotes: r.default_invoice_notes,
     logoPath: r.logo_path,
     zugferdProfile: (r.zugferd_profile ?? d.zugferdProfile) as Settings["zugferdProfile"],
     pdfTheme: (r.pdf_theme ?? d.pdfTheme) as Settings["pdfTheme"],
@@ -243,6 +247,8 @@ function settingsColumnValues(s: Settings): Array<[column: string, value: unknow
     ["offer_number_format", s.offerNumberFormat ?? d.offerNumberFormat],
     ["default_offer_validity_days", s.defaultOfferValidityDays ?? d.defaultOfferValidityDays],
     ["default_payment_terms_days", s.defaultPaymentTermsDays ?? d.defaultPaymentTermsDays],
+    ["default_payment_terms", blankToNull(s.defaultPaymentTerms)],
+    ["default_invoice_notes", blankToNull(s.defaultInvoiceNotes)],
     ["logo_path", s.logoPath ?? null],
     ["zugferd_profile", s.zugferdProfile ?? d.zugferdProfile],
     ["pdf_theme", s.pdfTheme ?? d.pdfTheme],
@@ -351,6 +357,17 @@ export async function saveLastAutoBackupAt(unixSeconds: number): Promise<void> {
 
 export async function saveAutoBackupInterval(days: number): Promise<void> {
   await updateSettingsColumns([["auto_backup_interval_days", days]]);
+}
+
+/** Saves the default invoice payment-terms template and footer notes; blanks clear back to NULL. */
+export async function saveInvoiceTextDefaults(input: {
+  defaultPaymentTerms: string | null;
+  defaultInvoiceNotes: string | null;
+}): Promise<void> {
+  await updateSettingsColumns([
+    ["default_payment_terms", blankToNull(input.defaultPaymentTerms)],
+    ["default_invoice_notes", blankToNull(input.defaultInvoiceNotes)],
+  ]);
 }
 
 // --- Numbering shared by customers and vendors ---

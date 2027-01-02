@@ -43,6 +43,8 @@ export const settings = sqliteTable("settings", {
   defaultPaymentTermsDays: integer("default_payment_terms_days")
     .notNull()
     .default(14),
+  defaultPaymentTerms: text("default_payment_terms"),
+  defaultInvoiceNotes: text("default_invoice_notes"),
   vendorNumberFormat: text("vendor_number_format")
     .notNull()
     .default("L-{NNNN}"),

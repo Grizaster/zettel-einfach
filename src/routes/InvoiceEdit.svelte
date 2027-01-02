@@ -11,12 +11,13 @@
     type ReverseChargeType,
     type SupplyKind,
   } from "$lib/db/invoices";
+  import { saveInvoiceTextDefaults } from "$lib/db/queries";
   import { unbilledMinutes } from "$lib/db/customer-overview";
   import { keepsStoredAmounts } from "$lib/db/invoice-lifecycle";
   import type { Customer, Invoice, InvoiceItem, Settings } from "$lib/db/schema";
   import { computeEurTotalCent, formatMoney } from "$lib/utils/currency";
   import { fromIsoDate, nowUnix, toIsoDate } from "$lib/utils/date";
-  import { defaultPaymentTermsText } from "$lib/utils/payment-terms";
+  import { defaultInvoiceNotesText, defaultPaymentTermsText } from "$lib/utils/payment-terms";
   import { computeTotals } from "$lib/utils/totals";
   import {
     followCustomerLeitweg,
@@ -106,6 +107,8 @@
   let derivedDueDateIso = "";
   let notes = $state("");
   let paymentTerms = $state("");
+  let paymentTermsCustomized = false;
+  let savingDefaults = $state(false);
   let reverseChargeType = $state<ReverseChargeType>("none");
   let supplyKind = $state<SupplyKind>(DEFAULT_SUPPLY_KIND);
   let isCreditNote = $state(false);
@@ -192,6 +195,17 @@
   });
 
   $effect(() => {
+    if (mode !== "new" || isCreditNote || !settings || !reference.loaded) return;
+    const dueUnix = dueDateIso ? fromIsoDate(dueDateIso) : null;
+    const days = settings.defaultPaymentTermsDays;
+    const template = settings.defaultPaymentTerms;
+    untrack(() => {
+      if (paymentTermsCustomized) return;
+      paymentTerms = defaultPaymentTermsText(days, template, dueUnix);
+    });
+  });
+
+  $effect(() => {
     const customer = reference.selectedCustomer;
     const next = { customerId: customer?.id ?? null, leitwegId: customer?.leitwegId ?? "" };
     untrack(() => {
@@ -259,10 +273,34 @@
 
   function applyNewInvoiceDefaults(s: Settings, availableCustomers: Customer[]) {
     customerIdStr = preselectedCustomerId(router.querystring, availableCustomers);
-    paymentTerms = defaultPaymentTermsText(s.defaultPaymentTermsDays);
+    const initialDueIso = dueDateFromIssue(issueDateIso, s.defaultPaymentTermsDays);
+    dueDateIso = initialDueIso;
+    derivedDueDateIso = initialDueIso;
+    paymentTermsCustomized = false;
+    paymentTerms = defaultPaymentTermsText(
+      s.defaultPaymentTermsDays,
+      s.defaultPaymentTerms,
+      initialDueIso ? fromIsoDate(initialDueIso) : null,
+    );
+    notes = defaultInvoiceNotesText(s.defaultInvoiceNotes);
     for (const item of items) item.vatRate = vatRateForNewItem(s.isKleinunternehmer);
     skonto = skontoFormFromSettings(s);
     pdfLanguage = s.defaultPdfLanguage;
+  }
+
+  async function saveTextDefaults() {
+    savingDefaults = true;
+    try {
+      const defaultPaymentTerms = paymentTerms.trim() || null;
+      const defaultInvoiceNotes = notes.trim() || null;
+      await saveInvoiceTextDefaults({ defaultPaymentTerms, defaultInvoiceNotes });
+      reference.updateSettings({ defaultPaymentTerms, defaultInvoiceNotes });
+      toast.success("Standardtexte gespeichert");
+    } catch (err) {
+      toast.error("Speichern fehlgeschlagen", errorMessage(err));
+    } finally {
+      savingDefaults = false;
+    }
   }
 
   function applyStoredInvoice(invoice: Invoice, storedItems: InvoiceItem[]) {
@@ -472,7 +510,12 @@
           <div class="mt-6 grid gap-5">
             {#if !isCreditNote}
               <PaperField label="Zahlungsbedingungen">
-                <Textarea rows={2} bind:value={paymentTerms} class={QUIET_FIELD} />
+                <Textarea
+                  rows={2}
+                  bind:value={paymentTerms}
+                  oninput={() => (paymentTermsCustomized = true)}
+                  class={QUIET_FIELD}
+                />
               </PaperField>
             {/if}
             <PaperField label="Fußtext" optional>
@@ -483,6 +526,19 @@
                 class={QUIET_FIELD}
               />
             </PaperField>
+            {#if !isCreditNote}
+              <div class="-mt-2 flex items-center justify-end">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={savingDefaults || !settings}
+                  onclick={saveTextDefaults}
+                >
+                  Zahlungstext &amp; Fußtext als Standard speichern
+                </Button>
+              </div>
+            {/if}
           </div>
         </Paper>
       {/snippet}

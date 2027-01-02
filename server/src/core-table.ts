@@ -257,6 +257,7 @@ export const CORE_TABLE: ReadonlyMap<string, ReadonlyMap<string, CoreFunction>> 
     ["listVendors", db_queries.listVendors],
     ["loadSettings", db_queries.loadSettings],
     ["saveAutoBackupInterval", db_queries.saveAutoBackupInterval],
+    ["saveInvoiceTextDefaults", db_queries.saveInvoiceTextDefaults],
     ["saveNumberCounters", db_queries.saveNumberCounters],
     ["saveSettings", db_queries.saveSettings],
     ["updateCustomer", db_queries.updateCustomer],

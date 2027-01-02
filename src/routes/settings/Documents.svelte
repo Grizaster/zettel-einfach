@@ -2,7 +2,8 @@
   import SettingsFormPage from "./SettingsFormPage.svelte";
   import NumberSequenceFields from "./NumberSequenceFields.svelte";
   import { NUMBER_SEQUENCES, numberingBlockReason, numberingProblems } from "./numbering-form";
-  import { Input, FormSection, FieldGrid, Field, CheckField } from "$lib/ui";
+  import { Input, Textarea, Button, FormSection, FieldGrid, Field, CheckField } from "$lib/ui";
+  import { DEFAULT_PAYMENT_TERMS_TEMPLATE } from "$lib/utils/payment-terms";
 </script>
 
 <SettingsFormPage
@@ -57,6 +58,41 @@
             Branchenüblich: 2 % in 7 Tagen.
           </p>
         {/if}
+        <Field label="Standard-Zahlungsbedingungen" wide>
+          {#snippet hint()}
+            Platzhalter: <code class="font-mono text-foreground">{"{tage}"}</code> (Standard-Zahlungsfrist),
+            <code class="font-mono text-foreground">{"{faellig}"}</code> (Fälligkeitsdatum). Ein leeres Feld
+            verwendet den Standardtext.
+          {/snippet}
+          <Textarea
+            rows={3}
+            bind:value={s.defaultPaymentTerms}
+            placeholder={DEFAULT_PAYMENT_TERMS_TEMPLATE}
+          />
+        </Field>
+        {#if s.defaultPaymentTerms?.trim()}
+          <div class="col-span-2 -mt-1.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onclick={() => (s.defaultPaymentTerms = null)}
+            >
+              Standard wiederherstellen
+            </Button>
+          </div>
+        {/if}
+        <Field
+          label="Standard-Fußtext für Rechnungen"
+          hint="Wird bei neuen Rechnungen automatisch als Fußtext übernommen."
+          wide
+        >
+          <Textarea
+            rows={3}
+            bind:value={s.defaultInvoiceNotes}
+            placeholder="Optionaler Zusatztext auf neuen Rechnungen, z. B. Dank oder Hinweis"
+          />
+        </Field>
       </FieldGrid>
     </FormSection>
   {/snippet}

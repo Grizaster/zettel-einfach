@@ -36,6 +36,10 @@ export function createDocumentFormData({ customerId, onLoaded, onError }: Option
     customers = await listCustomers();
   }
 
+  function updateSettings(patch: Partial<Settings>) {
+    if (settings) settings = { ...settings, ...patch };
+  }
+
   return {
     get settings() {
       return settings;
@@ -52,6 +56,7 @@ export function createDocumentFormData({ customerId, onLoaded, onError }: Option
     },
     /** Reloads after an inline customer was created, so the picker and panel see it. */
     reloadCustomers,
+    updateSettings,
 
     get selectedCustomer() {
       return selectedCustomer;

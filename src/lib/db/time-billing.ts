@@ -6,7 +6,7 @@ import { getTimeEntriesByIds, type TimeEntryListRow } from "./time-entries";
 import { previewBilling, type BillingOptions, type BillingPreview } from "$lib/time/billing";
 import { toBillableEntry } from "$lib/time/summary";
 import { addDaysUnix, startOfDayUnix } from "$lib/utils/date";
-import { defaultPaymentTermsText } from "$lib/utils/payment-terms";
+import { defaultInvoiceNotesText, defaultPaymentTermsText } from "$lib/utils/payment-terms";
 import { vatRateForNewItem } from "$lib/utils/vat";
 import { skontoFormFromSettings, skontoInput } from "$lib/utils/skonto-form";
 
@@ -60,13 +60,18 @@ export async function billTimeEntries(entryIds: number[], options: TimeBillingOp
   const ids = rows.map((row) => row.id);
 
   const issueDate = startOfDayUnix(new Date());
+  const dueDate = addDaysUnix(issueDate, settings.defaultPaymentTermsDays);
   const input: InvoiceFormInput = {
     customerId: rows[0].customerId,
     issueDate,
     deliveryDate: null,
-    dueDate: addDaysUnix(issueDate, settings.defaultPaymentTermsDays),
-    notes: null,
-    paymentTerms: defaultPaymentTermsText(settings.defaultPaymentTermsDays),
+    dueDate,
+    notes: defaultInvoiceNotesText(settings.defaultInvoiceNotes) || null,
+    paymentTerms: defaultPaymentTermsText(
+      settings.defaultPaymentTermsDays,
+      settings.defaultPaymentTerms,
+      dueDate,
+    ),
     reverseChargeType: "none",
     supplyKind: "services",
     servicePeriodStart: preview.servicePeriodStart,

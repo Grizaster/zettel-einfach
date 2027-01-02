@@ -189,6 +189,7 @@
     "listVendors",
     "loadSettings",
     "saveAutoBackupInterval",
+    "saveInvoiceTextDefaults",
     "saveNumberCounters",
     "saveSettings",
     "updateCustomer",

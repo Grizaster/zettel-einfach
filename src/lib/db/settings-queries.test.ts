@@ -14,8 +14,13 @@ vi.mock("./client", async (importOriginal) => ({
   ...db,
 }));
 
-const { changedNumberCounters, saveLastAutoBackupAt, saveNumberCounters, saveSettings } =
-  await import("./queries");
+const {
+  changedNumberCounters,
+  saveInvoiceTextDefaults,
+  saveLastAutoBackupAt,
+  saveNumberCounters,
+  saveSettings,
+} = await import("./queries");
 
 /** The column mapping is tested field by field; the rest of the record does not matter here. */
 const settingsWith = (fields: Partial<Settings>) => fields as Settings;
@@ -83,6 +88,37 @@ describe("settings writes", () => {
     await saveNumberCounters({});
 
     expect(db.execute).not.toHaveBeenCalled();
+  });
+
+  it("saveInvoiceTextDefaults updates payment terms and notes, storing blanks as NULL", async () => {
+    await saveInvoiceTextDefaults({
+      defaultPaymentTerms: "Zahlbar bis {faellig} ({tage} Tage).",
+      defaultInvoiceNotes: "   ",
+    });
+
+    expect(lastSql()).toBe(
+      "UPDATE settings SET default_payment_terms = ?, default_invoice_notes = ?, updated_at = unixepoch() WHERE id = 1",
+    );
+    expect(db.execute.mock.calls.at(-1)?.[1]).toEqual([
+      "Zahlbar bis {faellig} ({tage} Tage).",
+      null,
+    ]);
+  });
+
+  it("saveSettings stores blank invoice text defaults as NULL and keeps filled ones", async () => {
+    await saveSettings(
+      settingsWith({
+        defaultPaymentTerms: "   ",
+        defaultInvoiceNotes: "Vielen Dank für die Zusammenarbeit.",
+      }),
+    );
+
+    const assignments = lastSql().replace(/^UPDATE settings SET /, "").split(", ");
+    const bindings = db.execute.mock.calls.at(-1)![1]!;
+    const bound = (column: string) =>
+      bindings[assignments.findIndex((assignment) => assignment.startsWith(`${column} =`))];
+    expect(bound("default_payment_terms")).toBeNull();
+    expect(bound("default_invoice_notes")).toBe("Vielen Dank für die Zusammenarbeit.");
   });
 });
 

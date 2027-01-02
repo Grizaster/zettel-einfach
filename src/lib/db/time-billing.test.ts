@@ -20,7 +20,7 @@ import { createProject } from "./projects";
 import { billTimeEntries, previewTimeBilling } from "./time-billing";
 import { createTimeEntry, listTimeEntries, updateTimeEntry } from "./time-entries";
 import { itemsPayload } from "$lib/sidecar/payload";
-import { addDaysUnix, startOfDayUnix } from "$lib/utils/date";
+import { addDaysUnix, formatDate, startOfDayUnix } from "$lib/utils/date";
 
 const day = (d: number) => new Date(2026, 4, d).getTime() / 1000;
 
@@ -126,6 +126,22 @@ describe("billTimeEntries", () => {
 
     expect(items.map((i) => i.vatRate)).toEqual([0, 0]);
     expect(invoice).toMatchObject({ isKleinunternehmer: true, vatAmount: 0, total: 24_375 });
+  });
+
+  it("applies custom default payment terms template and default invoice notes", async () => {
+    database().exec(`
+      UPDATE settings
+      SET default_payment_terms = 'Bitte bis {faellig} ({tage} Tage) zahlen.',
+          default_invoice_notes = 'Herzlichen Dank!'
+      WHERE id = 1
+    `);
+
+    const id = await billTimeEntries([entry.konzept], GROUPED);
+    const { invoice } = (await getInvoice(id))!;
+    const expectedDue = addDaysUnix(startOfDayUnix(new Date()), 14);
+
+    expect(invoice.paymentTerms).toBe(`Bitte bis ${formatDate(expectedDue)} (14 Tage) zahlen.`);
+    expect(invoice.notes).toBe("Herzlichen Dank!");
   });
 
   it("previews exactly the positions it then creates", async () => {

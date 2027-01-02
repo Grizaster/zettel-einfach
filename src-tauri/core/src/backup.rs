@@ -41,7 +41,7 @@ use crate::{crypto, Context, Documents};
 /// `CURRENT_DB_SCHEMA_VERSION` in `src/lib/utils/schema-version.ts` and the
 /// highest migration version in `crate::migrations` (a test in `migrations.rs`
 /// checks the latter).
-pub const CURRENT_SCHEMA: u32 = 54;
+pub const CURRENT_SCHEMA: u32 = 55;
 
 const MANIFEST_NAME: &str = "manifest.json";
 const DB_ENTRY: &str = "zettel.db";

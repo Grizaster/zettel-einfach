@@ -145,6 +145,11 @@ pub fn build_migrations() -> Vec<MigrationDef> {
         ),
         (53, "v0.29_elster_company", "0052_v0.29_elster_company"),
         (54, "v0.30_client_ops", "0053_v0.30_client_ops"),
+        (
+            55,
+            "v0.31_invoice_text_defaults",
+            "0054_v0.31_invoice_text_defaults"
+        ),
     ]
 }
 
