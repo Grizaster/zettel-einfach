@@ -36,7 +36,7 @@
   import DocumentSheet from "$lib/components/DocumentSheet.svelte";
   import ValidationBadge from "$lib/components/ValidationBadge.svelte";
   import { renderInvoiceSheet } from "$lib/sidecar/preview";
-  import { Check, CheckCircle2, FileSearch, FileWarning, Pencil } from "$lib/brand-icons";
+  import { Check, CheckCircle2, Download, FileSearch, FileWarning, Pencil } from "$lib/brand-icons";
   import BackLink from "./parts/entity/BackLink.svelte";
   import { createDocumentActions, type PdfPreparation } from "./parts/entity/document-actions.svelte";
   import DocumentLoadMessage from "./parts/entity/DocumentLoadMessage.svelte";
@@ -48,6 +48,7 @@
   import { paidDateWarning, sendDateWarning } from "./invoice/date-warnings";
   import InternalNotesCard from "./invoice/InternalNotesCard.svelte";
   import InvoiceHistory from "./invoice/InvoiceHistory.svelte";
+  import InvoiceExportDialog from "./invoice/InvoiceExportDialog.svelte";
   import InvoicePdfActions from "./invoice/InvoicePdfActions.svelte";
   import NoticeCard from "./invoice/NoticeCard.svelte";
   import PaymentsCard from "./invoice/PaymentsCard.svelte";
@@ -119,6 +120,7 @@
   let sendDialogOpen = $state(false);
   let issueForPdfDialogOpen = $state(false);
   let paidDialogOpen = $state(false);
+  let exportDialogOpen = $state(false);
   let dialogDate = $state(toIsoDate(nowUnix()));
 
   const customer = $derived(invoice ? parseCustomerSnapshot(invoice.customerSnapshot) : null);
@@ -685,6 +687,11 @@
           </Button>
         {:else if id === "send-mail"}
           <MailSendButton email={customerEmail} busy={actions.busy} sending={mailing} onSend={requestMail} />
+        {:else if id === "export-file"}
+          <Button variant="outline" disabled={actions.busy} onclick={() => (exportDialogOpen = true)}>
+            <Download />
+            Exportieren
+          </Button>
         {:else if id === "record-payment"}
           <Button
             variant={mainId === id ? "default" : "outline"}
@@ -962,5 +969,11 @@
     running={revalidating}
     hasPdf={!!lastPdfPath}
     onRevalidate={revalidate}
+  />
+
+  <InvoiceExportDialog
+    bind:open={exportDialogOpen}
+    invoiceIds={[invoice.id]}
+    onExported={load}
   />
 {/if}

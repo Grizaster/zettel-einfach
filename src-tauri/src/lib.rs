@@ -15,6 +15,7 @@ mod core_upload;
 mod data_set;
 mod eric;
 mod exchange;
+mod export_files;
 mod fs_export;
 mod inbox;
 mod local_db;
@@ -108,6 +109,7 @@ pub fn run() {
         .manage(core_server::PairingChanges::default())
         .manage(picked_files::PickedFiles::default())
         .manage(picked_files::SaveTargets::default())
+        .manage(export_files::ExportFolders::default())
         .manage(tenants::TenantDatabases::default())
         .manage(picked_files::UploadedPicks::default())
         .on_webview_event(|webview, event| {
@@ -182,6 +184,12 @@ pub fn run() {
             tenants::remove_tenant,
             exchange::fetch_ecb_exchange_rate,
             mail::compose_mail,
+            export_files::list_removable_drives,
+            export_files::choose_export_folder,
+            export_files::select_removable_drive,
+            export_files::get_export_folder,
+            export_files::export_invoice_file,
+            export_files::reveal_export_file,
             updates::check_for_update,
             update_install::download_update,
             update_install::apply_update,

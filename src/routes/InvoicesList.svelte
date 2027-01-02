@@ -4,6 +4,7 @@
     deleteInvoice,
     displayInvoiceNumber,
     getInvoiceYears,
+    isDraftNumber,
     listInvoices,
     markPaid,
     markSent,
@@ -25,7 +26,7 @@
     PageHeader,
     QueryBoundary,
   } from "$lib/ui";
-  import { Plus, Send, Trash2, CheckCircle2 } from "$lib/brand-icons";
+  import { CheckCircle2, Download, Plus, Send, Trash2 } from "$lib/brand-icons";
   import { applySort } from "$lib/utils/sort";
   import DocumentListFilters from "./invoice/DocumentListFilters.svelte";
   import { createRowSelection } from "./invoice/list-selection.svelte";
@@ -38,6 +39,7 @@
   import { ALL, WIDE_ONLY, numberOrAll, statusFilterItems } from "./invoice/list-support";
   import { canRecordPayments, isOverdue as isInvoiceOverdue } from "./invoice/invoice-actions";
   import InvoiceStatusBadge from "./invoice/InvoiceStatusBadge.svelte";
+  import InvoiceExportDialog from "./invoice/InvoiceExportDialog.svelte";
   import { INVOICE_STATUS } from "./invoice/status";
 
   import FilterMenu from "./parts/list/FilterMenu.svelte";
@@ -137,6 +139,14 @@
 
   const selection = createRowSelection(() => sortedInvoices);
   let bulkDeleteConfirmOpen = $state(false);
+  let exportDialogOpen = $state(false);
+
+  const selectedExportIds = $derived(selection.selected.map((i) => i.id));
+  const selectedDraftLabels = $derived(
+    selection.selected
+      .filter((i) => i.status === "draft" || isDraftNumber(i.number))
+      .map((i) => displayInvoiceNumber(i)),
+  );
 
   // Bulk actions are offered only when every selected invoice allows them.
   const canBulkMarkSent = $derived(
@@ -258,6 +268,15 @@
 </QueryBoundary>
 
 <BulkActionBar count={selection.selected.length} label={selectedLabel} onClear={selection.clear}>
+  <Button
+    size="sm"
+    variant="outline"
+    onclick={() => (exportDialogOpen = true)}
+    disabled={selection.busy}
+  >
+    <Download class="size-3.5" />
+    Exportieren (.eml / .pdf)
+  </Button>
   {#if canBulkMarkSent}
     <Button
       size="sm"
@@ -295,4 +314,11 @@
   confirmLabel="Löschen"
   destructive
   onConfirm={bulkDelete}
+/>
+
+<InvoiceExportDialog
+  bind:open={exportDialogOpen}
+  invoiceIds={selectedExportIds}
+  draftLabels={selectedDraftLabels}
+  onExported={reloadAfterChange}
 />

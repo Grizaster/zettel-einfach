@@ -9,6 +9,7 @@ export type InvoiceActionId =
   | "generate-pdf"
   | "preview-pdf"
   | "send-mail"
+  | "export-file"
   | "edit"
   | "mark-sent"
   | "mark-paid"
@@ -73,6 +74,7 @@ export function planInvoiceActions(state: InvoiceActionState): InvoiceActionPlan
   // A reopened draft has its old PDF button next to edit; there the preview moves into the menu.
   if (previewable && !state.hasPdf) header.push("preview-pdf");
   if (mailInHeader) header.push("send-mail");
+  if (!previewable) header.push("export-file");
   if (main === "create-reminder") header.push("record-payment");
 
   const menu: InvoiceActionId[] = [];

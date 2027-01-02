@@ -104,7 +104,7 @@ describe("invoice actions per state, from real invoices through the real predica
     const result = planFor(invoice());
     expect(result.standing.isOverdue).toBe(false);
     expect(result.main).toEqual(["record-payment"]);
-    expect(result.header).toEqual(["open-pdf", "send-mail"]);
+    expect(result.header).toEqual(["open-pdf", "send-mail", "export-file"]);
     expect(result.menu).toEqual([
       "mark-paid",
       "regenerate-pdf",
@@ -117,7 +117,7 @@ describe("invoice actions per state, from real invoices through the real predica
 
   it("sent without a stored PDF: creating it stays one click away", () => {
     const result = planFor(invoice({ pdfPath: null }));
-    expect(result.header).toEqual(["generate-pdf", "send-mail"]);
+    expect(result.header).toEqual(["generate-pdf", "send-mail", "export-file"]);
     expect(result.menu).not.toContain("regenerate-pdf");
   });
 
@@ -125,7 +125,7 @@ describe("invoice actions per state, from real invoices through the real predica
     const result = planFor(invoice({ status: "partial", amountPaidCent: 40_000 }), { paymentCount: 1 });
     expect(result.main).toEqual(["record-payment"]);
     expect(result.standing.settlesRemainder).toBe(true);
-    expect(result.header).toEqual(["open-pdf", "send-mail"]);
+    expect(result.header).toEqual(["open-pdf", "send-mail", "export-file"]);
     expect(result.menu).toEqual(["mark-paid", "regenerate-pdf", "export-xrechnung", "save-recurring", "create-credit-note"]);
   });
 
@@ -133,7 +133,7 @@ describe("invoice actions per state, from real invoices through the real predica
     const result = planFor(invoice(OVERDUE));
     expect(result.standing.creatableReminderLevel).toBe(1);
     expect(result.main).toEqual(["create-reminder"]);
-    expect(result.header).toEqual(["open-pdf", "record-payment"]);
+    expect(result.header).toEqual(["open-pdf", "export-file", "record-payment"]);
     expect(result.menu[0]).toBe("send-mail");
   });
 
@@ -145,13 +145,13 @@ describe("invoice actions per state, from real invoices through the real predica
     const result = planFor(invoice(OVERDUE), { reminderLevels: [1, 2, 3] });
     expect(result.standing.creatableReminderLevel).toBeNull();
     expect(result.main).toEqual(["record-payment"]);
-    expect(result.header).toEqual(["open-pdf", "send-mail"]);
+    expect(result.header).toEqual(["open-pdf", "send-mail", "export-file"]);
   });
 
-  it("paid: nothing to move on, only the PDF in the header", () => {
+  it("paid: nothing to move on, only PDF and export in the header", () => {
     const result = planFor(invoice({ status: "paid", amountPaidCent: 119_000, paidAt: NOW - DAY }), { paymentCount: 1 });
     expect(result.main).toEqual([]);
-    expect(result.header).toEqual(["open-pdf"]);
+    expect(result.header).toEqual(["open-pdf", "export-file"]);
     expect(result.menu).toEqual(["send-mail", "regenerate-pdf", "export-xrechnung", "save-recurring", "create-credit-note"]);
   });
 
@@ -164,7 +164,7 @@ describe("invoice actions per state, from real invoices through the real predica
 
   it("cancelled invoice that carries a real number: PDF creation and mail stay as they were", () => {
     const result = planFor(invoice({ status: "cancelled", pdfPath: null, sentAt: null }));
-    expect(result.header).toEqual(["generate-pdf"]);
+    expect(result.header).toEqual(["generate-pdf", "export-file"]);
     expect(result.menu).toEqual(["send-mail", "save-recurring"]);
   });
 
@@ -187,7 +187,7 @@ describe("invoice actions per state, from real invoices through the real predica
   it("issued credit note: no main action, no payments, no second credit note", () => {
     const result = planFor(invoice({ isCreditNote: true, total: -119_000, correctsInvoiceId: 7 }));
     expect(result.main).toEqual([]);
-    expect(result.header).toEqual(["open-pdf", "send-mail"]);
+    expect(result.header).toEqual(["open-pdf", "send-mail", "export-file"]);
     expect(result.menu).toEqual(["regenerate-pdf", "export-xrechnung", "reopen-draft"]);
   });
 

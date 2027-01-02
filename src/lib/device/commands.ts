@@ -34,6 +34,23 @@ export type TenantEntry = {
 /** What a tenant's database is chosen as in Rust's dialog: a new file or an existing database of Zettel's. */
 export type DatabaseChoice = "new" | "existing";
 
+export type RemovableDrive = { path: string; label: string };
+export type ExportFormat = "pdf" | "eml";
+export type ExportMailInfo = {
+  fromName: string;
+  fromEmail: string;
+  to: string;
+  subject: string;
+  body: string;
+};
+export type ExportInvoiceRequest = {
+  targetDir: string;
+  format: ExportFormat;
+  attachmentPath: string;
+  filenameBase: string;
+  mail?: ExportMailInfo;
+};
+
 type NoArgs = Record<never, never>;
 
 export type DeviceCommands = {
@@ -50,6 +67,12 @@ export type DeviceCommands = {
   save_server_file: [{ path: string; target: string }, string];
   discard_server_files: [NoArgs, void];
   compose_mail: [{ request: MailMessage }, MailOutcome];
+  list_removable_drives: [NoArgs, RemovableDrive[]];
+  choose_export_folder: [{ defaultPath: string | null }, string | null];
+  select_removable_drive: [{ drivePath: string }, string];
+  get_export_folder: [NoArgs, string | null];
+  export_invoice_file: [{ request: ExportInvoiceRequest }, string];
+  reveal_export_file: [{ path: string }, void];
   check_for_update: [{ channel: UpdateChannel; version: string | null }, UpdateMetadata | null];
   download_update: [{ rid: number }, { path: string; signature: string; version: string }];
   apply_update: [{ path: string; signature: string }, void];
@@ -128,6 +151,12 @@ export const DEVICE_COMMAND_ARGS = {
   save_server_file: ["path", "target"],
   discard_server_files: [],
   compose_mail: ["request"],
+  list_removable_drives: [],
+  choose_export_folder: ["defaultPath"],
+  select_removable_drive: ["drivePath"],
+  get_export_folder: [],
+  export_invoice_file: ["request"],
+  reveal_export_file: ["path"],
   check_for_update: ["channel", "version"],
   download_update: ["rid"],
   apply_update: ["path", "signature"],

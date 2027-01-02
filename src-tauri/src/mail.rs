@@ -85,8 +85,16 @@ fn validate(request: &MailRequest, allowed_roots: &[&Path]) -> Result<PathBuf, S
     if recipient.chars().any(char::is_control) || recipient.starts_with('-') {
         return Err("Ungültige Empfängeradresse.".to_string());
     }
+    validate_pdf_attachment(&request.attachment_path, allowed_roots)
+}
 
-    let path = Path::new(&request.attachment_path);
+/// Normalizes and checks a PDF attachment path: must be an absolute path to an
+/// existing `.pdf` file inside one of `allowed_roots` (documents root or downloads).
+pub(crate) fn validate_pdf_attachment(
+    attachment_path: &str,
+    allowed_roots: &[&Path],
+) -> Result<PathBuf, String> {
+    let path = Path::new(attachment_path);
     if !path.is_absolute() {
         return Err("Der Anhang muss ein absoluter Pfad sein.".to_string());
     }
@@ -110,7 +118,7 @@ fn validate(request: &MailRequest, allowed_roots: &[&Path]) -> Result<PathBuf, S
     if !inside_root {
         return Err("Der Anhang liegt nicht im Dokumente-Ordner von Zettel.".to_string());
     }
-    // The frontend may join with `/`; mail clients expect the native separator.
+    // The frontend may join with `/`; mail clients and callers expect the native separator.
     Ok(path.components().collect::<PathBuf>())
 }
 

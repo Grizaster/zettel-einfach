@@ -364,6 +364,33 @@ mod tests {
         ("recognize_server_file", "path", SERVER_PATH),
         ("compose_mail", "request", Rule::Resolve),
         (
+            "apply_update",
+            "path",
+            Rule::NoPath("downloaded update package verified against Zettel's minisign public key before pkexec"),
+        ),
+        ("apply_update", "signature", TEXT),
+        (
+            "apply_local_update",
+            "path",
+            Rule::NoPath("user-selected update package verified with adjacent .sig against Zettel's minisign public key"),
+        ),
+        (
+            "choose_export_folder",
+            "default_path",
+            Rule::NoPath("suggests the dialog's folder; a share or invalid path falls back to documents"),
+        ),
+        (
+            "select_removable_drive",
+            "drive_path",
+            Rule::NoPath("matched against list_removable_drives() before any filesystem access"),
+        ),
+        ("export_invoice_file", "request", Rule::Resolve),
+        (
+            "reveal_export_file",
+            "path",
+            Rule::NoPath("checked against ExportFolders before any filesystem access"),
+        ),
+        (
             "upload_to_server",
             "handle",
             Rule::NoPath("the handle of a pick, not a path"),
@@ -442,6 +469,7 @@ mod tests {
         "PathBuf",
         "Value",
         "MailRequest",
+        "ExportInvoiceRequest",
         "Submission",
         "ArchiveText",
     ];

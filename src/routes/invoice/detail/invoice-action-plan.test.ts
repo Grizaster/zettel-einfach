@@ -129,7 +129,7 @@ describe("planInvoiceActions: header buttons", () => {
 
   it("leaves a cancelled invoice with a real number as it was", () => {
     const plan = planInvoiceActions(state({ status: "cancelled", hasPdf: false, canRecordPayment: false }));
-    expect(actionsAt(plan, "header")).toEqual(["generate-pdf"]);
+    expect(actionsAt(plan, "header")).toEqual(["generate-pdf", "export-file"]);
     expect(actionsAt(plan, "menu")).toContain("send-mail");
   });
 
@@ -144,34 +144,45 @@ describe("planInvoiceActions: header buttons", () => {
 
   it("keeps PDF creation reachable on an issued invoice without a PDF", () => {
     const plan = planInvoiceActions(state({ hasPdf: false }));
-    expect(actionsAt(plan, "header")).toEqual(["generate-pdf", "send-mail"]);
+    expect(actionsAt(plan, "header")).toEqual(["generate-pdf", "send-mail", "export-file"]);
     expect(actionsAt(plan, "menu")).not.toContain("regenerate-pdf");
   });
 
-  it("shows PDF and mail next to the payment action of an open invoice", () => {
-    expect(actionsAt(planInvoiceActions(state()), "header")).toEqual(["open-pdf", "send-mail"]);
+  it("shows PDF, mail and export next to the payment action of an open invoice", () => {
+    expect(actionsAt(planInvoiceActions(state()), "header")).toEqual(["open-pdf", "send-mail", "export-file"]);
   });
 
   it("moves the payment next to the reminder on an overdue invoice and mail into the menu", () => {
     const plan = planInvoiceActions(state(OVERDUE));
-    expect(actionsAt(plan, "header")).toEqual(["open-pdf", "record-payment"]);
+    expect(actionsAt(plan, "header")).toEqual(["open-pdf", "export-file", "record-payment"]);
     expect(actionsAt(plan, "menu")).toContain("send-mail");
   });
 
   it("keeps mail in the header of an overdue invoice whose main action is the payment", () => {
     const plan = planInvoiceActions(state({ isOverdue: true }));
-    expect(actionsAt(plan, "header")).toEqual(["open-pdf", "send-mail"]);
+    expect(actionsAt(plan, "header")).toEqual(["open-pdf", "send-mail", "export-file"]);
   });
 
-  it("puts mail of a paid invoice into the menu", () => {
+  it("puts mail of a paid invoice into the menu and keeps export in the header", () => {
     const plan = planInvoiceActions(state({ status: "paid", canRecordPayment: false }));
-    expect(actionsAt(plan, "header")).toEqual(["open-pdf"]);
+    expect(actionsAt(plan, "header")).toEqual(["open-pdf", "export-file"]);
     expect(actionsAt(plan, "menu")).toContain("send-mail");
   });
 
   it("lists header buttons before the main action", () => {
     const plan = planInvoiceActions(state(OVERDUE));
-    expect(plan.map((action) => action.placement)).toEqual(["header", "header", "main", ...Array(6).fill("menu")]);
+    expect(plan.map((action) => action.placement)).toEqual(["header", "header", "header", "main", ...Array(6).fill("menu")]);
+  });
+
+  it("never offers file export for drafts or discarded drafts", () => {
+    for (const draftState of [
+      DRAFT,
+      { ...DRAFT, isNumbered: true, hasPdf: true },
+      { ...DRAFT, status: "cancelled" as const, canDiscard: false },
+    ]) {
+      const plan = planInvoiceActions(state(draftState));
+      expect(plan.map((action) => action.id)).not.toContain("export-file");
+    }
   });
 });
 
