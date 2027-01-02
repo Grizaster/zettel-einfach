@@ -22,6 +22,8 @@ const NOT_THE_APP = /\.html$|\/node_modules\//;
 
 const moduleOf = (key: string) => key.slice(0, key.lastIndexOf("."));
 const nameOf = (key: string) => key.slice(key.lastIndexOf(".") + 1);
+/** Paths from Vite use `/` without a trailing slash; a Windows drive root (`X:\`) otherwise becomes `X://`. */
+const normalize = (path: string) => path.replace(/\\/g, "/").replace(/\/+$/, "");
 
 /** An import whose last segment names one of `modules` (`$lib/db/queries`, `./queries.ts`); only these get resolved. */
 function importOf(modules: string[]): RegExp {
@@ -30,7 +32,7 @@ function importOf(modules: string[]): RegExp {
 }
 
 export function coreCallWrappers(root: string): Plugin {
-  const base = root.replace(/\\/g, "/");
+  const base = normalize(root);
   const fileOf = (module: string) => `${base}/src/lib/${module}.ts`;
   const calls = JSON.parse(readFileSync(`${base}/src/lib/core/calls.json`, "utf8")) as CoreCallSet;
   const localOnly = Object.keys(LOCAL_ONLY_EXPORTS);
@@ -45,17 +47,17 @@ export function coreCallWrappers(root: string): Plugin {
     resolveId: {
       filter: { id: importOf([...wrapped.values()]) },
       async handler(source, importer, options) {
-        const from = importer?.split("?")[0];
+        const from = importer ? normalize(importer.split("?")[0]) : "";
         if (!from || from.startsWith(WRAPPER) || NOT_THE_APP.test(from) || coreFiles.has(from)) return null;
         const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
-        if (!resolved || resolved.id.includes("?") || !wrapped.has(resolved.id)) return null;
-        return WRAPPER + resolved.id;
+        if (!resolved || resolved.id.includes("?") || !wrapped.has(normalize(resolved.id))) return null;
+        return WRAPPER + normalize(resolved.id);
       },
     },
     load: {
       filter: { id: new RegExp(`^${WRAPPER}`) },
       handler(id) {
-        const file = id.slice(WRAPPER.length);
+        const file = normalize(id.slice(WRAPPER.length));
         const module = wrapped.get(file)!;
         const real = JSON.stringify(file);
         const named = (name: string) => JSON.stringify(name);

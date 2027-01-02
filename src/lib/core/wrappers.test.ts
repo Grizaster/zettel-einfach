@@ -23,6 +23,14 @@ describe("core call wrappers", () => {
     }
   });
 
+  it("wraps a root with a trailing slash (Windows drive root X:\\ -> X:/)", async () => {
+    const trailing = coreCallWrappers(`${base}/`);
+    const handler = (trailing.resolveId as unknown as { handler: typeof resolveId }).handler;
+    expect(await handler.call(context, "$lib/db/queries", `${base}/src/routes/Customers.svelte`, {})).toBe(
+      `\0zettel-core-call:${file("db/queries")}`,
+    );
+  });
+
   it("leave the imports of core modules, of the wrapper itself and of index.html alone", async () => {
     expect(await wrapperOf("db/queries", file("db/invoices"))).toBeNull();
     expect(await wrapperOf("db/queries", `\0zettel-core-call:${file("db/queries")}`)).toBeNull();

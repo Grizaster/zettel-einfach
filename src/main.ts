@@ -35,10 +35,10 @@ async function revealWindow() {
   }
 }
 
+// Install before the startup await: a rejection while reading the stored mode must not leave the app without a data source.
+installDataSource(runningConnectionMode());
+
 function mountApp() {
-  // Install here, after every module (the driver included) has been evaluated. A top-level
-  // side-effect import can run before the driver object is initialised on some bundles.
-  installDataSource(runningConnectionMode());
   try {
     mount(App, {
       target: document.getElementById("app")!,
