@@ -54,7 +54,7 @@
     <span class={selectedLabel ? "" : "text-muted-foreground"}>
       {selectedLabel ?? placeholder}
     </span>
-    <ChevronDown class="size-4 opacity-50" />
+    <ChevronDown class="size-4" />
   </SelectPrimitive.Trigger>
 
   <SelectPrimitive.Portal>

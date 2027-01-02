@@ -53,7 +53,7 @@
   const COMPACT_BELOW_PX = 700;
 
   const detailButton =
-    "inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border bg-transparent px-2 text-xs text-muted-foreground transition-colors hover:border-input hover:text-foreground disabled:opacity-50";
+    "inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-input bg-transparent px-2 text-xs text-muted-foreground transition-colors hover:border-foreground/60 hover:text-foreground disabled:opacity-50";
   const moveButton =
     "inline-flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-20";
 

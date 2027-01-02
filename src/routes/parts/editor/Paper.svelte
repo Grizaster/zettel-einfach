@@ -25,7 +25,7 @@
     --popover-foreground: #30272c;
     --accent-foreground: #30272c;
     --secondary-foreground: #30272c;
-    --muted-foreground: #7b646c;
+    --muted-foreground: #4f3d46;
     --paper: #ffffff;
     --popover: #ffffff;
     --card: #f8eee9;
@@ -34,9 +34,9 @@
     --muted: #f1e4de;
     --secondary: #f1e4de;
     --accent: #f8eee9;
-    --border: #ecdfd9;
-    --line-strong: #d9c8c1;
-    --input: #d9c8c1;
+    --border: #d5c3bb;
+    --line-strong: #bca79e;
+    --input: #a69087;
     --ring: #f06b53;
     --primary: #b84332;
     --primary-hover: #a23a2a;
